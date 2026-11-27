@@ -39,3 +39,7 @@ desktop.ini
 *.hex
 *.eep
 *.elf
+
+# Blender / Python
+__pycache__/
+*.blend1
