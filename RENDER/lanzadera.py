@@ -141,13 +141,16 @@ def _generar_perfil_t_slot_2d(ancho_ext=0.0254):
     """
     Genera el polígono 2D del perfil de extrusión de aluminio ranurado en T
     de 1" x 1" (25.4 x 25.4 mm) correspondiente al Detalle A y B de la lámina 3.
-    Incluye 4 ranuras normalizadas para tuercas T.
+    Incluye 4 ranuras normalizadas para tuercas T, escaladas proporcionalmente
+    a ancho_ext para preservar la geometría a cualquier escala.
     """
+    escala_perfil = ancho_ext / 0.0254
     h = ancho_ext / 2.0
-    w_apertura = 0.0064 / 2.0  # Semiancho apertura (1/4" = 6.4 mm)
-    prof_cuello = 0.0018       # Profundidad del labio exterior
-    w_interior = 0.0110 / 2.0  # Semiancho cavidad interior
-    prof_fondo = 0.0055        # Profundidad total de la ranura
+    w_apertura = (0.0064 / 2.0) * escala_perfil  # Semiancho apertura (1/4" = 6.4 mm)
+    prof_cuello = 0.0018 * escala_perfil         # Profundidad del labio exterior
+    w_interior = (0.0110 / 2.0) * escala_perfil  # Semiancho cavidad interior
+    prof_fondo = 0.0055 * escala_perfil          # Profundidad total de la ranura
+    tol = 1e-5 * max(escala_perfil, 1e-4)
 
     # Generamos la cara superior (+Y) centrada y rotamos en 4 cuadrantes
     def ranura_cara():
@@ -184,10 +187,10 @@ def _generar_perfil_t_slot_2d(ancho_ext=0.0254):
         else:
             dx = pt[0] - puntos_unicos[-1][0]
             dy = pt[1] - puntos_unicos[-1][1]
-            if math.hypot(dx, dy) > 1e-5:
+            if math.hypot(dx, dy) > tol:
                 puntos_unicos.append(pt)
     # Verificar distancia entre último y primero
-    if math.hypot(puntos_unicos[0][0] - puntos_unicos[-1][0], puntos_unicos[0][1] - puntos_unicos[-1][1]) < 1e-5:
+    if math.hypot(puntos_unicos[0][0] - puntos_unicos[-1][0], puntos_unicos[0][1] - puntos_unicos[-1][1]) < tol:
         puntos_unicos.pop()
 
     return puntos_unicos
@@ -228,23 +231,41 @@ def _extruir_riel_t_slot(p_inicio, eje_dir, u_lateral, v_normal, longitud, ancho
 # CONSTRUCTOR PRINCIPAL
 # =============================================================================
 
-def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) -> dict:
+def build(
+    z0=0.0,
+    coleccion='MARLUP_lanzadera',
+    elevacion_deg=80.0,
+    escala=1.0,
+    diametro_objetivo=None
+) -> dict:
     """
     Construye la lanzadera de cohetes experimental y un cohete en su riel guía
     conforme al plano de ingeniería IM 0203 (4 láminas).
+
+    Primero construye la geometría a escala real 1:1 centrada en (0, 0, z0),
+    mide el radio real de la huella desde los vértices creados en espacio mundo,
+    y luego escala uniformemente toda la colección respecto al pivote (0, 0, z0)
+    aplicando la transformación a las mallas de los objetos.
 
     Parámetros:
         z0 (float): Altura del mundo Z para la cara inferior de la base (m).
         coleccion (str): Nombre de la colección de Blender a crear o reutilizar.
         elevacion_deg (float): Ángulo de elevación del riel guía respecto a la
                                horizontal hacia +X (grados sexagesimales).
-        escala (float): Factor de escala dimensional multiplicativo. La base real
-                        del plano posee una huella de radio ~1.14 m. Si el usuario
-                        requiere encajar en un radio <= 0.30 m, puede especificar
-                        escala = 0.25 (o 0.30 / 1.14).
+        escala (float): Factor de escala dimensional multiplicativo (usado si
+                        diametro_objetivo es None).
+        diametro_objetivo (float | None): Diámetro objetivo (m) de la huella
+                        de la base (2 * huella_radio) para ajustar la lanzadera
+                        a la mesa de la plataforma niveladora. Si se especifica,
+                        prevalece sobre 'escala'.
 
     Retorna:
-        dict: {'altura_total': float (m), 'huella_radio': float (m), 'objetos': [str]}
+        dict: {
+            'altura_total': float (m, tras escalar),
+            'huella_radio': float (m, tras escalar),
+            'escala_aplicada': float,
+            'objetos': [str]
+        }
     """
     # 1. Preparar o vincular colección en la escena activa
     if coleccion in bpy.data.collections:
@@ -262,8 +283,9 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
     mat_cohete = mats['MAT_cohete']
     mat_rojo = mats['MAT_rojo']
 
-    # Factor de escala global
-    s = float(escala)
+    # Construimos inicialmente a escala real 1:1 (s = 1.0) para medir con
+    # exactitud el radio de huella real a partir de los vértices en espacio mundo
+    s = 1.0
 
     # =========================================================================
     # A. DIMENSIONES NOMINALES DEL PLANO (Convertidas de cm a metros * escala)
@@ -858,11 +880,31 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
         z_max_total = max(z_max_total, z_nuevo)
     altura_total = z_max_total - z0
 
+    # 3. Escala uniforme respecto de (0, 0, z0). La huella se midió arriba a escala real 1:1, así que
+    #    con diametro_objetivo el factor sale de la geometría construida, no de una constante.
+    if diametro_objetivo is not None and huella_radio > 0.0:
+        escala_aplicada = float(diametro_objetivo) / (2.0 * huella_radio)
+        if escala != 1.0:
+            print(f"[lanzadera] diametro_objetivo = {diametro_objetivo} m prevalece sobre escala = {escala}")
+    else:
+        escala_aplicada = float(escala)
+    if abs(escala_aplicada - 1.0) > 1e-9:
+        for obj in todos_los_objetos:
+            mesh = obj.data
+            for v in mesh.vertices:
+                v.co = Vector((v.co.x * escala_aplicada, v.co.y * escala_aplicada,
+                               z0 + (v.co.z - z0) * escala_aplicada))
+            mesh.update()
+    print(f"[lanzadera] huella real 1:1 = {huella_radio:.3f} m de radio; escala aplicada = {escala_aplicada:.4f}")
+    huella_radio *= escala_aplicada
+    altura_total *= escala_aplicada
+
     nombres_objetos = [obj.name for obj in todos_los_objetos]
 
     return {
         'altura_total': round(float(altura_total), 4),
         'huella_radio': round(float(huella_radio), 4),
+        'escala_aplicada': round(float(escala_aplicada), 5),
         'objetos': nombres_objetos
     }
 

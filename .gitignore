@@ -43,3 +43,4 @@ desktop.ini
 # Blender / Python
 __pycache__/
 *.blend1
+RENDER/cad/

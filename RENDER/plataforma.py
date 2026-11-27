@@ -705,6 +705,7 @@ def build(z_base: float = 0.0, coleccion: str = 'MARLUP_plataforma') -> dict:
 
     return {
         'z_mesa_top': z_mesa_top,
+        'radio_mesa': MESA_RADIUS,      # radio circunscrito de la mesa: la lanzadera se escala a 2*radio_mesa
         'objetos': objetos_creados
     }
 
