@@ -12,11 +12,9 @@ Ejes: Z hacia arriba, X hacia adelante (dirección de inclinación de la guía).
 """
 
 import math
-import bpy
-import bmesh
-import mathutils
-from mathutils import Vector, Matrix
 
+import bpy
+from mathutils import Vector
 
 # =============================================================================
 # GESTIÓN DE MATERIALES
@@ -291,7 +289,7 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
 
     # Lámina 2: Placa base de unión trasera (en Parte 1)
     W_placa_base = 0.3000 * s      # 30.0 cm ancho total
-    L_placa_base = 0.2200 * s      # ~22.0 cm largo (desde x = -0.05 m hasta 0.17 m)
+    0.2200 * s      # ~22.0 cm largo (desde x = -0.05 m hasta 0.17 m)
     esp_placa_base = 0.0064 * s    # 6.4 mm espesor
 
     # Lámina 2: Poste de descanso / tope (en Parte 1)
@@ -321,7 +319,7 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
     # Lámina 3: Rieles de guía (Parte 5 Guía inferior, Parte 7 Guía superior)
     L_riel_inf = 1.2220 * s        # 122.2 cm
     L_riel_sup = 1.2220 * s        # 122.2 cm
-    L_riel_total = L_riel_inf + L_riel_sup  # 244.4 cm = 2.444 m
+    L_riel_inf + L_riel_sup  # 244.4 cm = 2.444 m
     ancho_t_slot = 0.0254 * s      # Extrusión 1" x 1" (2.54 cm)
 
     # Lámina 3: Parte 6 - Unión de guías (2 platinas laterales de empalme)
@@ -648,7 +646,7 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
     s_riel_inf_ini = 0.0200 * s
     s_riel_inf_fin = s_riel_inf_ini + L_riel_inf
     s_riel_sup_ini = s_riel_inf_fin
-    s_riel_sup_fin = s_riel_sup_ini + L_riel_sup
+    s_riel_sup_ini + L_riel_sup
 
     p_ini_inf = p_pivote + u_riel * s_riel_inf_ini + w_norm * w_centro_riel
     v_r_inf, f_r_inf = _extruir_riel_t_slot(p_ini_inf, u_riel, v_lat, w_norm, L_riel_inf, ancho_t_slot)
@@ -697,7 +695,7 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
     #   - Fondo alineado con el extremo inferior del riel guía (s = s_riel_inf_ini).
     s_cohete_bot = s_riel_inf_ini
     s_cohete_cuerpo_top = s_cohete_bot + L_cohete_cuerpo
-    s_cohete_ojiva_top = s_cohete_cuerpo_top + L_cohete_ojiva
+    s_cohete_cuerpo_top + L_cohete_ojiva
 
     # Posición radial del centro del cohete: sobre la cara frontal del riel
     # Cara frontal del riel: w = w_centro_riel + ancho_t_slot / 2.0
@@ -851,15 +849,13 @@ def build(z0=0.0, coleccion='MARLUP_lanzadera', elevacion_deg=80.0, escala=1.0) 
         x_nuevo = v_orig[0] + delta_x
         y_nuevo = v_orig[1] + delta_y
         dist_xy = math.hypot(x_nuevo, y_nuevo)
-        if dist_xy > huella_radio:
-            huella_radio = dist_xy
+        huella_radio = max(huella_radio, dist_xy)
 
     # Altura total: coordenada z máxima de toda la estructura menos z0
     z_max_total = -1e9
     for v_orig in (vertices_base + vertices_todos):
         z_nuevo = v_orig[2] + delta_z
-        if z_nuevo > z_max_total:
-            z_max_total = z_nuevo
+        z_max_total = max(z_max_total, z_nuevo)
     altura_total = z_max_total - z0
 
     nombres_objetos = [obj.name for obj in todos_los_objetos]

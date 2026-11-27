@@ -7,10 +7,10 @@ Genera la geometría paramétrica utilizando únicamente bpy, bmesh y mathutils.
 """
 
 import math
-import bpy
-import bmesh
-from mathutils import Vector, Matrix, Quaternion
 
+import bmesh
+import bpy
+from mathutils import Matrix, Quaternion, Vector
 
 # ==============================================================================
 # CONSTANTES GEOMÉTRICAS Y DE ENSAMBLE CAD (MARLUP)

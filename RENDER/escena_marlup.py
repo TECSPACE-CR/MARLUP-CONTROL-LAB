@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 escena_marlup.py - Ensamblado y renderizado de la planta MARLUP en Blender 5.2 (modo headless).
 
@@ -15,11 +14,11 @@ Uso:
     blender -b --factory-startup -P escena_marlup.py -- --stl <path> --out <png> [--res 1920x1080] [--samples 64] [--blend <path.blend>] [--camara 1|2|3]
 """
 
-import sys
-import os
-import math
-import time
 import argparse
+import math
+import os
+import sys
+import time
 import traceback
 
 import bpy
@@ -165,7 +164,7 @@ def main():
     max_x = max(v.x for v in bbox_initial)
     min_y = min(v.y for v in bbox_initial)
     max_y = max(v.y for v in bbox_initial)
-    min_z = min(v.z for v in bbox_initial)
+    min(v.z for v in bbox_initial)
     max_z = max(v.z for v in bbox_initial)
 
     center_x = (min_x + max_x) / 2.0
@@ -215,7 +214,7 @@ def main():
         if isinstance(plataforma_res, dict) and "z_mesa_top" in plataforma_res and plataforma_res["z_mesa_top"] is not None:
             z_mesa_top = float(plataforma_res["z_mesa_top"])
         print(f"[INFO] Plataforma construida con éxito. z_mesa_top = {z_mesa_top:.4f} m")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[ERROR] Error al importar o ejecutar plataforma.build: {e}")
         traceback.print_exc()
 
@@ -228,7 +227,7 @@ def main():
         if isinstance(lanzadera_res, dict) and "altura_total" in lanzadera_res and lanzadera_res["altura_total"] is not None:
             altura_lanzadera = float(lanzadera_res["altura_total"])
         print(f"[INFO] Lanzadera construida con éxito. Altura total = {altura_lanzadera:.4f} m")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[ERROR] Error al importar o ejecutar lanzadera.build: {e}")
         traceback.print_exc()
 
@@ -330,7 +329,7 @@ def main():
         # El cielo físico de Blender 5.x es muy intenso: con 1.0 la imagen sale lavada
         node_bg.inputs["Strength"].default_value = 0.25
         print("[INFO] Cielo Nishita configurado exitosamente (elevación 25°).")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[WARN] Textura Nishita no disponible ({e}). Usando fondo suave alternativo.")
         node_bg.inputs["Color"].default_value = (0.50, 0.68, 0.88, 1.0)
         node_bg.inputs["Strength"].default_value = 0.8
@@ -392,13 +391,13 @@ def main():
     scene.cycles.use_denoising = True
     try:
         scene.cycles.denoiser = 'OPENIMAGEDENOISE'
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[WARN] No se pudo asignar denoiser OPENIMAGEDENOISE: {e}")
 
     # Resolución
     try:
         rx, ry = map(int, args.res.lower().split("x"))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[WARN] Error procesando resolución '{args.res}': {e}. Usando 1920x1080.")
         rx, ry = 1920, 1080
 
@@ -424,7 +423,7 @@ def main():
             print(f"[INFO] Transformación de vista (Color Management): {view_candidate}")
             view_applied = True
             break
-        except Exception:
+        except Exception:  # noqa: BLE001, S112 (se prueba la siguiente transformación de color)
             continue
     if not view_applied:
         print("[WARN] Se mantuvieron los ajustes de color por defecto.")
