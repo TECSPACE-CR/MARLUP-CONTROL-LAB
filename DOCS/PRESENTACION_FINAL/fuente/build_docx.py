@@ -108,5 +108,6 @@ for qq, aa in PREGUNTAS:
     p.paragraph_format.keep_with_next = True; p.paragraph_format.space_after = Pt(2)
     d.add_paragraph(aa)
 
+OUT = sys.argv[1] if len(sys.argv) > 1 else OUT
 d.save(OUT)
 print("ok", OUT, mmss(total))

@@ -228,14 +228,13 @@ text(s, 0.7, 5.35, 5.3, 1.3, ["EL5409 Laboratorio de Control Automático · Grup
 s = new()
 title(s, "Problema y objetivo")
 card(s, 0.6, 1.45, 6.3, 2.35)
-stat(s, 0.95, 1.7, 2.6, "2,87°", "pitch máximo de la base\nHs = 2 m, T_{p} = 10 s", size=48, color=ORANGE)
+stat(s, 0.95, 1.7, 2.6, "2,87°", "pitch máximo de la base\nH_{s} = 2 m, T_{p} = 10 s", size=48, color=ORANGE)
 text(s, 3.35, 1.9, 0.7, 0.8, "→", size=44, color=GRAY, bold=True)
 stat(s, 4.15, 1.7, 2.6, "≤ 1°", "inclinación de la mesa\nen roll y pitch", size=48, color=TEAL)
 text(s, 0.6, 4.15, 6.3, 2.6, [
     [("Mesa horizontal ", {"bold": True}), ("para lanzar cohetes desde un flotador en el mar", {})],
     [("Controlador en un MCU real: ", {"bold": True}), ("tres PI en el ATmega328P (Arduino UNO)", {})],
-    [("Prototipo = PiL de 3 pistones: ", {"bold": True}),
-     ("aceptado por el profesor, planta hidráulica muy no lineal", {})],
+    [("Prototipo = PiL: ", {"bold": True}), ("3 pistones + modelo Simscape Multibody", {})],
 ], size=18, space_after=14)
 pic_fill(s, REN + r"\marlup_cam2.png", 7.3, 1.45, 5.43, 5.3)
 
@@ -245,9 +244,8 @@ title(s, "La planta: flotador, tres cilindros, mesa y lanzadera")
 pic_fill(s, REN + r"\marlup_cam1.png", 0.6, 1.4, 7.9, 4.9)
 items = [("1", "Flotador hexagonal", "3 m entre vértices; sigue la pendiente de la ola"),
          ("2", "Tres cilindros hidráulicos", "Rexroth CDH1 Ø40/28 mm, válvula proporcional 4/3, 160 bar"),
-         ("3", "Mesa Ø 1,30 m", "a Z_{0} = 1,377 m sobre la base; se controla roll y pitch"),
-         ("4", "Lanzadera de cohetes", "GIA-UCR, equipo CRATER")]
-yy = 1.45
+         ("3", "Mesa Ø 1,30 m con la lanzadera", "a Z_{0} = 1,377 m sobre la base; se controla roll y pitch")]
+yy = 1.6
 for n, h, d in items:
     c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(8.85), Inches(yy + 0.05), Inches(0.42), Inches(0.42))
     c.fill.solid(); c.fill.fore_color.rgb = ORANGE; c.line.fill.background()
@@ -257,7 +255,7 @@ for n, h, d in items:
     c.text_frame.margin_left = c.text_frame.margin_right = 0
     text(s, 9.4, yy, 3.4, 0.4, h, size=17, bold=True)
     text(s, 9.4, yy + 0.4, 3.4, 0.7, d, size=13, color=GRAY)
-    yy += 1.2
+    yy += 1.5
 text(s, 0.6, 6.38, 12.1, 0.5,
      "Render con las piezas del CAD. Lanzadera facilitada por el Grupo de Ingeniería Aeroespacial (GIA), "
      "Escuela de Ingeniería Mecánica, Universidad de Costa Rica (equipo CRATER); planos de M. Alfaro Benavides, 2015.",
@@ -273,13 +271,13 @@ text(s, 0.6, 6.42, 4.1, 0.45, "H_{s} = 2 m, T_{p} = 10 s, f_{p} = 1/T_{p}; 100 f
 stat(s, 4.95, 5.65, 3.6, "2,87° / 0,95°", "pitch / roll de la base: pendiente de la ola", size=24)
 stat(s, 8.9, 5.65, 3.8, "5° · 10° · 15°", "casos de estrés con T_{p} = 12 s", size=24, color=ORANGE)
 
-# 5 · Arquitectura B ----------------------------------------------------------------
+# 5 · Arquitectura: dos lazos -------------------------------------------------------
 s = new()
-title(s, "Arquitectura B: prealimentación pura")
+title(s, "Arquitectura de control: dos lazos")
 pic(s, TMP + r"\cascada-1.png", 0.9, 1.3, w=11.5, h=4.45)
-chips = [("IMU en la base", "la cinemática ordena la rotación inversa R_{b}^{T}"),
-         ("3 PI de posición", "uno por cilindro, en el Arduino, T_{s} = 10 ms"),
-         ("Sin medir la mesa", "lo que queda es el atraso de los cilindros")]
+chips = [("Lazo de inclinación", "IMU de la base + cinemática inversa"),
+         ("Lazo de posición", "un PI por pistón, realimentado con su encoder, T_{s} = 10 ms"),
+         ("Residuo", "el atraso de los cilindros al seguir la ola")]
 for k, (h, d) in enumerate(chips):
     x = 0.6 + k * 4.1
     card(s, x, 5.85, 3.85, 0.95)
@@ -300,16 +298,21 @@ text(s, 9.3, 2.65, 3.3, 0.9, ["R_{B} = 0,761 m · R_{T} = 0,143 m",
      size=13, color=GRAY, space_after=4)
 card(s, 9.1, 3.8, 3.65, 2.95, color=TINT)
 text(s, 9.3, 3.9, 3.3, 0.7, "Corrección del 16 nov", size=16, bold=True, color=ORANGE)
-text(s, 9.3, 4.3, 3.3, 0.9, "La mesa gira sobre el centro de la base, no sobre el suyo",
-     size=13, color=NAVY)
-eq(s, "gcorr", 9.3, 4.92, scale=1.85, maxw=3.3)
-eq(s, "fix", 9.3, 5.65, scale=1.75, maxw=3.3)
-text(s, 9.3, 6.1, 3.3, 0.6, "g medido: 1,007 (roll) y 1,003 (pitch)", size=12, color=GRAY)
+text(s, 9.3, 4.3, 3.3, 1.75, ["La mesa gira alrededor del centro de la base, no del suyo.",
+                              "Antes giraba solo un 19\u00a0% del ángulo ordenado; con la corrección sigue el 100\u00a0%."],
+     size=14, color=NAVY, space_after=8)
+text(s, 9.3, 5.72, 3.3, 0.35, "Cinemática corregida:", size=11, color=GRAY)
+eq(s, "fix", 9.3, 6.05, scale=1.7, maxw=3.3)
 
 # 7 · Actuador ----------------------------------------------------------------------
 s = new()
 title(s, "Modelo del actuador")
-pic(s, FIG + r"\fig1_esquema_hidraulico.png", 0.6, 1.35, w=6.3, h=5.4)
+pic(s, FIG + r"\fig1_esquema_hidraulico.png", 0.6, 1.3, w=6.3, h=4.75)
+text(s, 0.6, 6.25, 12.1, 0.65, [
+    [("Fuente: ", {"bold": True}), ("cilindro de doble efecto Bosch Rexroth CDH1, pistón de 40 mm y vástago de "
+     "28 mm [4], con válvula proporcional 4/3 y 160 bar; modelado en Simscape con bloques hidráulicos [5].", {})],
+    "[4] Bosch Rexroth AG, \u201cHydraulic cylinder, mill type, series CDH1/CGH1\u201d, RE 17331/09.05, 2005. "
+    "[5] H. E. Merritt, Hydraulic Control Systems, Wiley, 1967."], size=10, color=GRAY, space_after=1)
 card(s, 7.3, 1.45, 5.45, 1.75)
 text(s, 7.5, 1.55, 5.1, 0.4, "Función de transferencia identificada", size=14, color=GRAY)
 eq(s, "Gs", 7.55, 2.0, scale=2.4, maxw=5.0, maxh=1.05)
@@ -416,70 +419,55 @@ text(s, 6.0, 5.1, 6.6, 1.6, [
     [("Fuera del requisito de 1°: ", {"bold": True}), ("el residuo es el atraso de los cilindros", {})],
 ], size=15, space_after=6)
 
-# 14 · Comparación ------------------------------------------------------------------------
+# 14 · Requisitos (con el valor del PiL) ---------------------------------------------------
 s = new()
-title(s, "Comparación MiL · PiL ideal · PiL no ideal")
-rows = [["Prueba", "Métrica", "MiL", "PiL ideal", "PiL no ideal"],
-        ["Escalón 0 → 0,40 m", "M_{p}", "0,75 %", "0,75 %", "0,75 %"],
-        ["(un cilindro)", "t_{s} (2 %)", "0,95 s", "0,95 s", "0,95 s"],
-        ["", "e_{ss}", "0,10 mm", "0,10 mm", "0,03 mm"],
-        ["", "u RMS", "0,51", "0,51", "0,51"],
-        ["Oleaje H_{s} = 2 m", "pico pitch / roll", "0,35° / 0,16°", "0,35° / 0,16°", "0,58° / 0,38°"],
-        ["(30 s)", "u RMS", "0,044", "0,044", "0,135"],
-        ["Base de 15°", "pico pitch / roll", "1,79° / 0,87°", "—", "1,88° / 1,18°"],
-        ["", "u RMS", "0,207", "—", "0,248"]]
-tt = table(s, 0.6, 1.4, 12.1, rows, [2.8, 2.5, 2.25, 2.25, 2.3], size=16, rowh=0.5, bold_first_col=True,
-           zebra=False)
-for i in (5, 6):
-    for j in range(5):
-        tt.cell(i, j).fill.solid(); tt.cell(i, j).fill.fore_color.rgb = LIGHT
-for i in range(1, 9):
-    r_ = tt.cell(i, 4).text_frame.paragraphs[0].runs[0]
-    r_.font.bold = True
-text(s, 0.6, 6.0, 12.1, 0.85, [
-    "PiL ideal = MiL en todas las pruebas (RMSE 0). Escalón: sensor con linealidad, histéresis y ADC. "
-    "Oleaje: encoder con ruido de 10 LSB; el MiL con el mismo encoder da lo mismo que el PiL.",
-    "u RMS en el oleaje: la mayor de las tres válvulas. Sin prototipo físico: el PiL cumple ese papel."],
-    size=12, color=GRAY, space_after=3)
-
-# 15 · Requisitos -------------------------------------------------------------------------
-s = new()
-title(s, "Requisitos: anteproyecto contra final")
-rows = [["Requisito", "Anteproyecto", "Final", "Medido", "Cumple", "Justificación"],
+title(s, "Requisitos: anteproyecto, final y valor en el PiL")
+rows = [["Requisito", "Anteproyecto", "Final", "PiL no ideal", "Cumple", "Justificación del cambio"],
         ["Inclinación de la mesa", "< 0,2°, H_{s} 0,5 m", "≤ 1°, H_{s} 2 m, T_{p} 10 s", "0,58°", "Sí",
          "Oleaje 4× más alto (estado de mar 4)"],
-        ["Sobreimpulso", "≤ 10 %", "≤ 10 %", "7,2 %", "Sí", "—"],
-        ["Establecimiento (2 %)", "≤ 2 s", "≤ 2 s", "0,20 s", "Sí", "—"],
-        ["Error en régimen", "< 2,3 mm", "< 2,3 mm", "0,03 mm", "Sí", "—"],
-        ["Márgenes MG / MF", "—", "≥ 10 dB / ≥ 60°", "14,1 dB / 67,9°", "Sí", "Robustez ante el retardo de 8,8 ms"],
+        ["Sobreimpulso M_{p}", "≤ 10 %", "≤ 10 %", "0,75 %", "Sí", "—"],
+        ["Establecimiento t_{s} (2 %)", "≤ 2 s", "≤ 2 s", "0,95 s", "Sí", "—"],
+        ["Error en régimen e_{ss}", "< 2,3 mm", "< 2,3 mm", "0,03 mm", "Sí", "—"],
+        ["Márgenes MG / MF", "—", "≥ 10 dB / ≥ 60°", "14,1 dB / 67,9°*", "Sí", "Robustez ante el retardo de 8,8 ms"],
         ["Cálculo en el MCU", "—", "< T_{s} = 10 ms", "0,33 ms (3,3 %)", "Sí", "Lo exige el PiL"]]
-table(s, 0.6, 1.4, 12.1, rows, [2.35, 1.75, 2.15, 1.85, 0.95, 3.05], size=14, rowh=0.62,
-      bold_first_col=True, zebra=False)
-text(s, 0.6, 6.0, 12.1, 0.8, "Medido: inclinación con el PiL y el encoder ruidoso; lazo de posición en el "
-     "escalón de 10 mm (M_{p}, t_{s}) y de 0 a 0,40 m (e_{ss}). Con la base a 15° la mesa llega a 1,88°: caso de "
-     "estrés, fuera del requisito.", size=12, color=GRAY)
+tt = table(s, 0.6, 1.4, 12.1, rows, [2.55, 1.75, 2.15, 1.75, 0.95, 2.95], size=14, rowh=0.62,
+           bold_first_col=True, zebra=False)
+for i in range(1, 7):
+    for r_ in tt.cell(i, 3).text_frame.paragraphs[0].runs:
+        r_.font.bold = True
+    for j in range(6):
+        if j in (3, 4):
+            tt.cell(i, j).fill.solid(); tt.cell(i, j).fill.fore_color.rgb = LIGHT
+card(s, 0.6, 5.95, 12.1, 0.85, color=TINT)
+text(s, 0.8, 6.0, 11.7, 0.75, [
+    [("MiL = PiL ideal (RMSE 0); ", {"bold": True}),
+     ("el PiL no ideal (encoder con ruido) se usa como valor medido. M_{p}, t_{s} y e_{ss}: escalón de 0 a 0,40 m. "
+      "*Márgenes con G(s). Base a 15°: 1,88°, fuera del requisito.", {})]], size=12, anchor=MSO_ANCHOR.MIDDLE)
 
-# 16 · Conclusiones y recomendaciones -------------------------------------------------------
+# 15 · Conclusiones y recomendaciones -------------------------------------------------------
 s = new()
 title(s, "Conclusiones y recomendaciones")
 card(s, 0.6, 1.4, 6.0, 5.35)
 text(s, 0.85, 1.55, 5.5, 0.5, "Conclusiones", size=20, bold=True, color=TEAL, font=HEAD)
-text(s, 0.85, 2.15, 5.5, 4.5, [
-    "Prealimentación pura + 3 PI cumple 1°: mesa en 0,58° con H_{s} = 2 m y encoder ruidoso",
-    "El código generado corre en 0,33 ms de 10 ms y reproduce exactamente el MiL",
-    "La cinemática corregida (g 0,188 → 1) hizo posible la prealimentación",
-    "A 15° el RMS baja 19,7 dB; el residuo es el atraso de los cilindros",
-], size=18, space_after=16)
+text(s, 0.85, 2.1, 5.5, 4.6, [
+    "Los tres PI corren en el ATmega328P en 0,33 ms de los 10 ms del periodo y reproducen exactamente "
+    "el MiL (RMSE 0)",
+    "Al principio la mesa giraba solo un 19 % de lo que se le ordenaba, porque la cinemática suponía que "
+    "giraba sobre su propio centro; en realidad gira alrededor del centro de la base. Corregido, la mesa "
+    "sigue el 100 % del ángulo ordenado",
+    "Con H_{s} = 2 m la mesa queda bajo 1°: 0,35° en MiL y 0,58° en el PiL con ruido. Con la base a 15° "
+    "llega a 1,88°, fuera del requisito pero 8 veces menos en RMS",
+], size=17, space_after=16)
 card(s, 6.75, 1.4, 6.0, 5.35, color=TINT)
 text(s, 7.0, 1.55, 5.5, 0.5, "Recomendaciones", size=20, bold=True, color=ORANGE, font=HEAD)
-text(s, 7.0, 2.15, 5.5, 4.5, [
-    "IMU en la mesa con un lazo lento de corrección",
-    "Modelar el IMU de la base y ejecutar la cinemática en el MCU",
+text(s, 7.0, 2.1, 5.5, 4.6, [
+    "Ensayar con hardware hidráulico real o en HiL: un cilindro con su válvula y su encoder",
+    "Medir la latencia del ciclo PC–MCU completo (aquí se acotó: 3,1 ms de datos + 0,33 ms de cálculo)",
+    "Revisar la dispersión direccional del modelo de oleaje",
     "Más caudal en las válvulas para bases de 10° a 15°",
-    "Controlar también Z_{0}, x, y y yaw con la misma cinemática",
-], size=18, space_after=16)
+], size=17, space_after=16)
 
-# 17 · Créditos ----------------------------------------------------------------------------
+# 16 · Créditos ----------------------------------------------------------------------------
 s = new(dark=True)
 pic_fill(s, REN + r"\marlup_cam1.png", 7.2, 0, SW - 7.2, SH)
 text(s, 0.7, 0.9, 6.2, 1.0, "¿Preguntas?", size=48, bold=True, color=WHITE, font=HEAD)
@@ -489,7 +477,7 @@ text(s, 0.7, 3.55, 6.2, 0.5, "Créditos", size=20, bold=True, color=WHITE, font=
 text(s, 0.7, 4.1, 6.2, 2.3, [
     "Lanzadera de cohetes: Grupo de Ingeniería Aeroespacial (GIA), Escuela de Ingeniería Mecánica, "
     "Universidad de Costa Rica, equipo CRATER. Planos: M. Alfaro Benavides, 2015.",
-    "Oleaje: espectro de Pierson–Moskowitz (1964). Prealimentación: Wang et al. (2025).",
+    "Oleaje: espectro de Pierson–Moskowitz (1964). Compensación activa de oleaje: Wang et al. (2025).",
     "Repositorio: github.com/aasalas/LAB-DE-CONTROL-GR5 (rama develop)"], size=13, color=ICE, space_after=10)
 
 for i, s in enumerate(slides):

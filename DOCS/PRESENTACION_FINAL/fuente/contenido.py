@@ -15,9 +15,9 @@ DIAPOS = [
      "dos metros de altura significativa y diez segundos de periodo la base llega a inclinarse casi tres "
      "grados. Para lanzar un cohete necesitamos la mesa horizontal. Nuestro objetivo final es que la mesa "
      "no pase de un grado en roll ni en pitch con ese oleaje, y con el controlador corriendo en el "
-     "microcontrolador, no en la computadora. Como la planta es un sistema hidráulico de 160 bar sobre un "
-     "flotador de tres metros, el profesor aceptó que nuestro prototipo fuera el Processor-in-the-Loop de "
-     "los tres pistones en un Arduino UNO."),
+     "microcontrolador, no en la computadora. Nuestro prototipo es un Processor-in-the-Loop: los tres "
+     "pistones y la plataforma se simulan con un modelo de Simscape Multibody, y el controlador corre en un "
+     "Arduino UNO."),
     ("La planta", A, 35,
      "Esta es la planta completa, renderizada con las piezas reales del CAD. Abajo, el flotador hexagonal "
      "de tres metros. Encima, la base metálica con tres cilindros hidráulicos Rexroth de 40 milímetros, "
@@ -31,27 +31,29 @@ DIAPOS = [
      "el mismo mar. La base se apoya en el plano tangente a la ola, y su inclinación es la pendiente: con "
      "este mar llega a 2,87 grados en pitch. Para exigir más usamos olas lentas, de doce segundos, que "
      "inclinan la base 5, 10 y 15 grados."),
-    ("Arquitectura B: prealimentación pura", M, 50,
-     "Esta es la arquitectura final, que llamamos B. Un IMU en la base mide su roll y su pitch. La "
-     "cinemática inversa calcula qué largo debe tener cada cilindro para que la mesa quede horizontal, "
-     "es decir, le ordena a la mesa la rotación inversa de la base. Y tres lazos PI de posición, uno por "
-     "cilindro, llevan cada vástago a su referencia. Ojo: no medimos la mesa. Es una prealimentación pura, "
-     "el esquema usual en compensación activa de oleaje. Lo que queda de inclinación es el atraso de los "
-     "cilindros al seguir la ola. Los tres PI corren en el Arduino cada diez milisegundos."),
+    ("Arquitectura de control: dos lazos", M, 50,
+     "Esta es la arquitectura final, con dos lazos. El lazo interno es el de posición: cada pistón tiene "
+     "su PI, que compara la referencia con la posición que mide su encoder y mueve la válvula. El lazo de "
+     "inclinación usa la IMU de la base: mide su roll y su pitch, y la cinemática inversa calcula qué largo "
+     "debe tener cada cilindro para que la mesa quede horizontal, es decir, le ordena a la mesa la "
+     "rotación inversa de la base. Así la IMU mide la perturbación, que es la inclinación de la base, y la "
+     "corrige antes de que llegue a la mesa. Lo que queda es el atraso de los cilindros al seguir la ola. "
+     "Los tres PI corren en el Arduino cada diez milisegundos."),
     ("Cinemática inversa", A, 65,
      "Esta figura es el modelo cinemático del informe. A la izquierda, los marcos de la base y de la mesa "
      "en la pose nominal; a la derecha, cómo se calcula la pata 1: la longitud del cilindro es la "
      "distancia entre su anclaje en la base y su anclaje en la mesa, después de aplicar la rotación "
      "inversa de la base. Aquí tuvimos el hallazgo más importante del proyecto. Las patas se unen a la "
      "mesa con un pasador, así que la mesa gira alrededor del centro de la base, no del suyo. La "
-     "cinemática vieja suponía lo contrario, y la mesa solo realizaba el 18,8 por ciento del ángulo "
-     "ordenado: g igual al radio de la mesa entre el de la base, 0,188. El 16 de noviembre la corregimos "
-     "para que la mesa gire sobre el centro de la base, y medimos g igual a 1,007 en roll y 1,003 en "
-     "pitch. Con eso la prealimentación pura ya funciona."),
-    ("Modelo del actuador", E, 40,
-     "Cada actuador es un cilindro de doble efecto con una válvula proporcional 4/3 a 160 bar. El modelo "
-     "de Simscape incluye el orificio de la válvula, la compresibilidad del aceite y una masa de 20 "
-     "kilos con fricción. Para diseñar el PI aplicamos escalones en la válvula sobre el modelo no lineal "
+     "cinemática que teníamos suponía lo contrario, y por eso la mesa giraba solo un 19 por ciento del "
+     "ángulo que le ordenábamos. El 16 de noviembre la corregimos para que la mesa gire sobre el centro de "
+     "la base, y ahora sigue el cien por ciento del ángulo ordenado, en roll y en pitch. Con eso el lazo de "
+     "inclinación ya funciona."),
+    ("Modelo del actuador", E, 45,
+     "Cada actuador es un cilindro de doble efecto Bosch Rexroth CDH1, con pistón de 40 milímetros y "
+     "vástago de 28, y una válvula proporcional 4/3 a 160 bar. Lo modelamos en Simscape con bloques "
+     "hidráulicos: el orificio de la válvula, la compresibilidad del aceite y una masa de 20 kilos con "
+     "fricción. Para diseñar el PI aplicamos escalones en la válvula sobre el modelo no lineal "
      "y ajustamos esta función de transferencia: un integrador, un retardo de 8,8 milisegundos y una "
      "constante de tiempo de 8,5 milisegundos. La ganancia, 0,636 metros por segundo, es el promedio de "
      "extensión y retracción."),
@@ -78,11 +80,11 @@ DIAPOS = [
      "el vástago avanza a su velocidad máxima y el anti-windup evita que el integrador se cargue: llega "
      "con 0,75 por ciento de sobreimpulso, se establece en 0,95 segundos y el error final es de 0,03 "
      "milímetros."),
-    ("No idealidades del encoder", E, 30,
+    ("No idealidades del encoder", E, 35,
      "El sensor de cada cilindro tiene cuatro no idealidades: linealidad y histéresis de la hoja de datos, "
      "la cuantización del ADC de 10 bits, que da 0,44 milímetros por cuenta, y un ruido gaussiano de 10 "
      "cuentas, independiente en cada cilindro, que representa un cableado largo junto a las "
-     "electroválvulas. El ruido es lo que más se nota."),
+     "electroválvulas. El ruido es lo que más se nota, como vamos a ver en el oleaje."),
     ("Rechazo de perturbación: oleaje nominal", M, 50,
      "Segundo criterio: rechazo de perturbación. En el video la base se mueve con el oleaje nominal y la "
      "mesa se mantiene horizontal. En números: la base llega a 2,87 grados en pitch y la mesa queda en "
@@ -95,26 +97,23 @@ DIAPOS = [
      "segundos con el controlador en el Arduino y el sensor ruidoso: la mesa queda en 1,88 grados en pitch "
      "y 1,18 en roll. Ya no cumple el grado, pero el RMS de la inclinación baja casi 20 decibeles, más de "
      "ocho veces, y los vástagos quedan a 15 milímetros del tope."),
-    ("Comparación MiL / PiL ideal / PiL no ideal", E, 50,
-     "Esta tabla junta las tres versiones ante las mismas pruebas, con las métricas que pide la rúbrica. "
-     "En el escalón, el MiL y el PiL ideal son idénticos: el código del ATmega calcula lo mismo que el "
-     "modelo en la PC. Con el sensor no ideal el sobreimpulso y el establecimiento no cambian, y el error "
-     "final incluso baja por el sesgo. En el oleaje, el PiL ideal también coincide con el MiL; la "
-     "diferencia del PiL no ideal viene del ruido del encoder, que triplica el esfuerzo de control pero "
-     "deja la mesa bajo un grado. No hay prototipo físico: el PiL hace ese papel."),
-    ("Requisitos: anteproyecto contra final", E, 40,
-     "Y los requisitos. En el anteproyecto pedíamos 0,2 grados con olas de medio metro. Lo cambiamos a un "
+    ("Requisitos: anteproyecto, final y valor en el PiL", E, 60,
+     "Esta tabla resume los requisitos y el valor que medimos en el PiL con el encoder ruidoso, que es el "
+     "caso más realista. En el anteproyecto pedíamos 0,2 grados con olas de medio metro; lo cambiamos a un "
      "grado con olas de dos metros, cuatro veces más altas: un estado de mar 4, una perturbación "
-     "considerable para una plataforma de lanzamiento. Los requisitos del lazo de posición se mantienen y se cumplen todos con margen. Agregamos "
-     "dos: los márgenes de estabilidad, por el retardo del actuador, y el tiempo de cálculo en el MCU, "
-     "que exige el PiL."),
-    ("Conclusiones y recomendaciones", A, 40,
-     "Para cerrar. Una prealimentación pura con tres PI de posición cumple el requisito: 0,58 grados en el "
-     "peor caso nominal. El código generado corre en el ATmega328P con el 3,3 por ciento del periodo y "
-     "reproduce exactamente la simulación. La clave fue la cinemática inversa: sin la corrección, la mesa "
-     "solo hacía el 19 por ciento del ángulo. Recomendamos agregar un IMU en la mesa para un lazo lento de "
-     "corrección, modelar el IMU de la base y correr la cinemática en el microcontrolador, y más caudal "
-     "para olas de 10 a 15 grados."),
+     "considerable para una plataforma de lanzamiento. La mesa queda en 0,58 grados. Los requisitos del "
+     "lazo de posición se mantienen y se cumplen con margen: 0,75 por ciento de sobreimpulso, 0,95 "
+     "segundos y 0,03 milímetros de error. Agregamos dos: los márgenes de estabilidad, por el retardo del "
+     "actuador, y el tiempo de cálculo en el microcontrolador, que exige el PiL. Sobre la comparación MiL "
+     "contra PiL: el PiL ideal es idéntico al MiL, error cuadrático cero; por eso reportamos el PiL no "
+     "ideal como valor medido."),
+    ("Conclusiones y recomendaciones", A, 50,
+     "Para cerrar. Los tres PI corren en el ATmega328P en 0,33 milisegundos de los diez del periodo y "
+     "reproducen exactamente la simulación. La clave fue la cinemática: la mesa giraba solo un 19 por "
+     "ciento de lo ordenado porque suponíamos que giraba sobre su propio centro; corregido, sigue el cien "
+     "por ciento. Con olas de dos metros la mesa queda bajo un grado: 0,35 en MiL y 0,58 en el PiL con "
+     "ruido; con la base a 15 grados, 1,88. Recomendamos ensayar con hardware real o en HiL, medir la "
+     "latencia del ciclo completo, revisar el oleaje direccional y dar más caudal a las válvulas."),
     ("Créditos y preguntas", A, 20,
      "Agradecemos al Grupo de Ingeniería Aeroespacial de la UCR, el equipo CRATER, por los planos de la "
      "lanzadera. Todo el proyecto es reproducible desde el repositorio. Muchas gracias; quedamos atentos "
@@ -122,22 +121,26 @@ DIAPOS = [
 ]
 
 PREGUNTAS = [
-    ("¿Por qué prealimentación pura, sin medir la mesa?",
-     "Porque con la cinemática corregida (g ≈ 1) ordenar la rotación inversa de la base ya nivela la mesa; "
-     "lo que queda es el atraso de los cilindros. Probamos un lazo exterior sobre la mesa: con g = 1 se "
-     "volvía inestable entre K = 4 y 6, y con K = 3 daba 0,74°, peor que B (0,35°). B es además el esquema "
-     "usual en compensación activa de oleaje (Wang et al., 2025). Un IMU en la mesa con un lazo lento es "
-     "nuestra primera recomendación."),
+    ("¿El lazo con la IMU es realmente una realimentación?",
+     "La IMU mide la inclinación de la base, que es la perturbación; el lazo corrige la mesa a partir de "
+     "esa medición, y el lazo interno cierra con el encoder de cada pistón. La mesa no se mide: lo que "
+     "queda en ella es el atraso de los cilindros al seguir su referencia."),
+    ("¿Por qué no se mide la inclinación de la mesa?",
+     "Con la cinemática corregida, ordenar la rotación inversa de la base ya nivela la mesa. Probamos un lazo "
+     "que medía la mesa: entre K = 4 y 6 se volvía inestable, y con K = 3 la mesa quedaba en 0,74°, peor que "
+     "los 0,35° de la arquitectura final. Es además el esquema usual en compensación activa de oleaje "
+     "(Wang et al., 2025)."),
     ("¿Por qué un PiL y no un prototipo físico?",
      "La planta son tres cilindros hidráulicos de 160 bar sobre un flotador de 3 m en el mar: no se puede "
      "construir en el curso. El profesor aceptó que el prototipo fuera el PiL de los tres pistones: el "
      "mismo MCU y el mismo flujo de generación de código de la Actividad 3, con la planta no lineal en "
      "Simscape y el sensor con sus no idealidades."),
-    ("¿De dónde salía g = 0,188 y cómo se corrigió?",
+    ("¿Por qué la mesa giraba solo un 19 % del ángulo y cómo se corrigió?",
      "Cada pata se une a la mesa con un solo pasador tangencial, así que la mesa gira alrededor del centro "
-     "de la base. La cinemática vieja suponía que giraba sobre su propio centro, y la mesa realizaba "
-     "R_T/R_B = 0,143/0,761 = 0,188 del ángulo ordenado. La corrección es d = R·(p_P + [0; 0; z]) − b; "
-     "medimos g = 1,007 en roll y 1,003 en pitch con un escalón de 1°."),
+     "de la base. La cinemática vieja suponía que giraba sobre su propio centro, y la mesa giraba la "
+     "relación entre el radio de la mesa y el de la base: 0,143/0,761 ≈ 0,19 del ángulo ordenado. La "
+     "corrección calcula cada pata como d = R·(p_P + [0; 0; z]) − b; con un escalón de 1° la mesa giró "
+     "1,007 veces lo ordenado en roll y 1,003 en pitch."),
     ("¿Qué efecto tiene el ruido del encoder?",
      "Es la no idealidad dominante: con 10 LSB (σ = 4,4 mm) el pico de pitch pasa de 0,35° a 0,58° y el "
      "comando RMS de 0,044 a 0,135, sin saturar. El lazo de posición filtra el ruido; el sesgo, igual en "
