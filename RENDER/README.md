@@ -7,8 +7,9 @@ nivelación de tres cilindros hidráulicos y la lanzadera de cohetes sobre la me
 |---|---|
 | `escena_marlup.py` | Arma la escena: importa el flotador (`CAD/Flotador MARLUP.STL`), llama a los dos módulos, el mar, el cielo, la luz, las cámaras y el render en Cycles |
 | `plataforma.py` | Plataforma en la pose nominal, paramétrica: R_base = 0.7608 m, R_mesa = 0.143 m, Z0 = 1.377 m, patas a −30°, 90° y 210°, cilindros CDH1 40/28 a media carrera |
-| `lanzadera.py` | Lanzadera a escala real (1:1), modelada con primitivas a partir de los planos (riel de 2 × 122.2 cm) |
-| `marlup_cam1.png`, `marlup_cam2.png` | Renders de 1920 × 1080: vista de tres cuartos y vista baja |
+| `lanzadera.py` | Lanzadera modelada con primitivas a partir de los planos, escalada para que su huella mida el diámetro de la mesa (`diametro_objetivo`; factor 0.217 con la mesa de 0.60 m) |
+| `marlup_cam1.png`, `marlup_cam4.png` | Renders de 1920 × 1080: vista de tres cuartos y vista aérea |
+| `datos/oleaje_*.csv` | Estado de mar exacto del bloque P-M SPECTRUM (Hs = 2 m, Tp = 10 s, 100 × 50 componentes, rng(42)), exportado de MATLAB |
 
 ## Cómo correrlo
 
@@ -18,7 +19,7 @@ $bl = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
       --out RENDER\marlup_cam1.png --res 1920x1080 --samples 128 --camara 1 --blend RENDER\marlup.blend
 ```
 
-`--camara`: 1 tres cuartos, 2 vista baja, 3 cenital. Con `--res 960x540 --samples 16` sale una vista
+`--camara`: 1 tres cuartos, 2 vista baja, 3 cenital, 4 aérea. El mar es la superficie Pierson–Moskowitz del modelo en t = 0 (heave −2.1 mm, pitch 0.31°, roll 0.27°); el flotador se apoya en el plano tangente y la mesa queda nivelada. Con `--res 960x540 --samples 16` sale una vista
 previa en unos 8 s; el render final tarda unos minutos en CPU. Corre igual en Colab
 (`blender -b ...` con la carpeta copiada desde Drive).
 
@@ -27,9 +28,13 @@ previa en unos 8 s; el render final tarda unos minutos en CPU. Corre igual en Co
 - La plataforma y la lanzadera son **paramétricas**, no la malla CAD: el ensamble real está en formato
   nativo de SolidWorks (`CAD/ably.SLDASM`, `CAD/Fwd__Planos_de_Lanzadera.zip`) y en esta máquina no
   hay SolidWorks. Para el modelo exacto, abrir los `.SLDASM` en Fusion 360, exportarlos a STL u OBJ y
-  reemplazar la llamada a `plataforma.build` o `lanzadera.build` por un import de esa malla.
-- La base de la lanzadera (una cruz de ~2.3 m) es más ancha que la mesa de la plataforma: así es la
-  lanzadera real. El acople entre ambas no está modelado.
+  reemplazar la llamada a `plataforma.build` o `lanzadera.build` por un import de esa malla. MATLAB lee
+  los `.SLDPRT` (Simscape los usa en `File Solid`), pero solo con un lector compilado sin salida de
+  triángulos, y `importrobot` descarta esos cuerpos: la conversión tiene que hacerse en Fusion.
+- La lanzadera real es mucho más grande (huella de 1.38 m de radio a escala 1:1); aquí va escalada a la
+  mesa. El acople entre ambas no está modelado.
+- En la vista aérea (cámara 4) el patrón de olas casi no se distingue: la ola dominante mide ~156 m
+  (Tp = 10 s) y la cámara abarca menos; falta alejarla y darle algo de rugosidad al agua.
 
 ## Créditos de la lanzadera
 
