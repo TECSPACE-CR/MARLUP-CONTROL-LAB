@@ -298,7 +298,7 @@ text(s, 9.3, 2.65, 3.3, 0.9, ["R_{B} = 0,761 m · R_{T} = 0,143 m",
      size=13, color=GRAY, space_after=4)
 card(s, 9.1, 3.8, 3.65, 2.95, color=TINT)
 text(s, 9.3, 3.9, 3.3, 0.7, "Corrección del 16 nov", size=16, bold=True, color=ORANGE)
-text(s, 9.3, 4.3, 3.3, 1.75, ["La mesa gira alrededor del centro de la base, no del suyo.",
+text(s, 9.3, 4.3, 3.3, 1.75, [
                               "Antes giraba solo un 19\u00a0% del ángulo ordenado; con la corrección sigue el 100\u00a0%."],
      size=14, color=NAVY, space_after=8)
 text(s, 9.3, 5.72, 3.3, 0.35, "Cinemática corregida:", size=11, color=GRAY)
