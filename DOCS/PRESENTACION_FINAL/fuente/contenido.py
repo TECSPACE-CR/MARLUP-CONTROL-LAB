@@ -99,10 +99,10 @@ DIAPOS = [
      "grado con olas de dos metros, cuatro veces más altas: un estado de mar 4, una perturbación "
      "considerable para una plataforma de lanzamiento. La mesa queda en 0,58 grados. Los requisitos del "
      "lazo de posición se mantienen y se cumplen con margen: 0,75 por ciento de sobreimpulso, 0,95 "
-     "segundos y 0,03 milímetros de error. Agregamos dos: los márgenes de estabilidad, por el retardo del "
-     "actuador, y el tiempo de cálculo en el microcontrolador, que exige el PiL. Sobre la comparación MiL "
-     "contra PiL: el PiL ideal es idéntico al MiL, error cuadrático cero; por eso reportamos el PiL no "
-     "ideal como valor medido."),
+     "segundos y 0,03 milímetros de error, contra 10 por ciento, dos segundos y 2,3 milímetros. Sobre la "
+     "comparación MiL contra PiL: el PiL ideal es idéntico al MiL, error cuadrático cero; por eso "
+     "reportamos el PiL no ideal como valor medido. El único caso fuera del requisito es la base a 15 "
+     "grados, donde la mesa llega a 1,88."),
     ("Conclusiones y recomendaciones", A, 50,
      "Para cerrar. Los tres PI corren en el ATmega328P en 0,33 milisegundos de los diez del periodo y "
      "reproducen exactamente la simulación. La clave fue la cinemática: la mesa giraba solo un 19 por "

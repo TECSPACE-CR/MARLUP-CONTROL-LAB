@@ -427,22 +427,20 @@ rows = [["Requisito", "Anteproyecto", "Final", "PiL no ideal", "Cumple", "Justif
          "Oleaje 4× más alto (estado de mar 4)"],
         ["Sobreimpulso M_{p}", "≤ 10 %", "≤ 10 %", "0,75 %", "Sí", "—"],
         ["Establecimiento t_{s} (2 %)", "≤ 2 s", "≤ 2 s", "0,95 s", "Sí", "—"],
-        ["Error en régimen e_{ss}", "< 2,3 mm", "< 2,3 mm", "0,03 mm", "Sí", "—"],
-        ["Márgenes MG / MF", "—", "≥ 10 dB / ≥ 60°", "14,1 dB / 67,9°*", "Sí", "Robustez ante el retardo de 8,8 ms"],
-        ["Cálculo en el MCU", "—", "< T_{s} = 10 ms", "0,33 ms (3,3 %)", "Sí", "Lo exige el PiL"]]
-tt = table(s, 0.6, 1.4, 12.1, rows, [2.55, 1.75, 2.15, 1.75, 0.95, 2.95], size=14, rowh=0.62,
+        ["Error en régimen e_{ss}", "< 2,3 mm", "< 2,3 mm", "0,03 mm", "Sí", "—"]]
+tt = table(s, 0.6, 1.4, 12.1, rows, [2.55, 1.75, 2.15, 1.75, 0.95, 2.95], size=16, rowh=0.75,
            bold_first_col=True, zebra=False)
-for i in range(1, 7):
+for i in range(1, 5):
     for r_ in tt.cell(i, 3).text_frame.paragraphs[0].runs:
         r_.font.bold = True
     for j in range(6):
         if j in (3, 4):
             tt.cell(i, j).fill.solid(); tt.cell(i, j).fill.fore_color.rgb = LIGHT
-card(s, 0.6, 5.95, 12.1, 0.85, color=TINT)
-text(s, 0.8, 6.0, 11.7, 0.75, [
+card(s, 0.6, 5.6, 12.1, 0.95, color=TINT)
+text(s, 0.8, 5.65, 11.7, 0.85, [
     [("MiL = PiL ideal (RMSE 0); ", {"bold": True}),
      ("el PiL no ideal (encoder con ruido) se usa como valor medido. M_{p}, t_{s} y e_{ss}: escalón de 0 a 0,40 m. "
-      "*Márgenes con G(s). Base a 15°: 1,88°, fuera del requisito.", {})]], size=12, anchor=MSO_ANCHOR.MIDDLE)
+      "Base a 15°: 1,88°, fuera del requisito.", {})]], size=14, anchor=MSO_ANCHOR.MIDDLE)
 
 # 15 · Conclusiones y recomendaciones -------------------------------------------------------
 s = new()
