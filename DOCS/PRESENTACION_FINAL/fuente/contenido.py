@@ -39,16 +39,12 @@ DIAPOS = [
      "rotación inversa de la base. Así la IMU mide la perturbación, que es la inclinación de la base, y la "
      "corrige antes de que llegue a la mesa. Lo que queda es el atraso de los cilindros al seguir la ola. "
      "Los tres PI corren en el Arduino cada diez milisegundos."),
-    ("Cinemática inversa", A, 65,
+    ("Cinemática inversa", A, 45,
      "Esta figura es el modelo cinemático del informe. A la izquierda, los marcos de la base y de la mesa "
      "en la pose nominal; a la derecha, cómo se calcula la pata 1: la longitud del cilindro es la "
      "distancia entre su anclaje en la base y su anclaje en la mesa, después de aplicar la rotación "
-     "inversa de la base. Aquí tuvimos el hallazgo más importante del proyecto. Las patas se unen a la "
-     "mesa con un pasador, así que la mesa gira alrededor del centro de la base, no del suyo. La "
-     "cinemática que teníamos suponía lo contrario, y por eso la mesa giraba solo un 19 por ciento del "
-     "ángulo que le ordenábamos. El 16 de noviembre la corregimos para que la mesa gire sobre el centro de "
-     "la base, y ahora sigue el cien por ciento del ángulo ordenado, en roll y en pitch. Con eso el lazo de "
-     "inclinación ya funciona."),
+     "inversa de la base. En el recuadro está la corrección que hicimos el 16 de noviembre: antes la mesa "
+     "giraba solo un 19 por ciento del ángulo ordenado y ahora sigue el cien por ciento."),
     ("Modelo del actuador", E, 45,
      "Cada actuador es un cilindro de doble efecto Bosch Rexroth CDH1, con pistón de 40 milímetros y "
      "vástago de 28, y una válvula proporcional 4/3 a 160 bar. Lo modelamos en Simscape con bloques "
