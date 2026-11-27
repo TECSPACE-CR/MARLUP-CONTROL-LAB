@@ -372,7 +372,7 @@ text(s, 7.9, 5.37, 4.7, 0.9, "La válvula satura (u = 1), el vástago avanza a s
 s = new()
 title(s, "No idealidades del encoder")
 table(s, 0.6, 1.6, 7.2, [["No idealidad", "Modelo", "Valor"],
-                         ["Linealidad", "sesgo, peor caso", "0,09 mm"],
+                         ["Linealidad", "incertidumbre, peor caso", "±0,09 mm"],
                          ["Histéresis", "backlash", "0,004 mm"],
                          ["Cuantización", "ADC de 10 bits", "0,44 mm"],
                          ["Ruido", "gaussiano, por cilindro (10 LSB)", "σ = 4,4 mm"]],
