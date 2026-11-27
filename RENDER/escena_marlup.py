@@ -82,6 +82,19 @@ def parse_arguments():
         default=1,
         help="Índice de cámara (1: Tres cuartos, 2: Hero baja, 3: Cenital, 4: Aérea amplia; default: 1)"
     )
+    parser.add_argument(
+        "--oleaje",
+        type=str,
+        default="datos",
+        help="Carpeta (junto al script) con el estado de mar: 'datos' es el nominal (Hs = 2 m, Tp = 10 s); "
+             "'datos_15g' el de la base de 15° (Hs = 15.49 m, Tp = 12 s), generado con oleaje_caso.py"
+    )
+    parser.add_argument(
+        "--t",
+        type=float,
+        default=None,
+        help="Instante del oleaje [s]. Por defecto el de caso.txt de la carpeta (pitch máximo) o 0"
+    )
 
     return parser.parse_args(script_args)
 
@@ -495,6 +508,7 @@ def main():
     # =========================================================================
     z_mesa_top = 0.0
     res_plataforma = {}
+    modulo_plataforma = None
     try:
         # Con las piezas reales del CAD (STL exportados de Fusion en RENDER/cad/) se usan esas;
         # si no están, la plataforma paramétrica.
@@ -505,6 +519,7 @@ def main():
         else:
             print("[INFO] Construyendo subensamblaje: plataforma.build(z_base=0.0) (paramétrica)...")
             import plataforma
+        modulo_plataforma = plataforma
         plat_out = plataforma.build(z_base=0.0)
         if isinstance(plat_out, dict):
             res_plataforma = plat_out
@@ -551,11 +566,19 @@ def main():
     # =========================================================================
     # PASO 4: Mar Pierson-Moskowitz en t = 0 s (Hs = 2 m, Tp = 10 s) y pose de la planta
     # =========================================================================
-    datos_dir = os.path.join(script_dir, "datos")
+    datos_dir = os.path.join(script_dir, args.oleaje)
     datos_oleaje = cargar_datos_oleaje(datos_dir)
+    t_eval = args.t
+    caso_txt = os.path.join(datos_dir, "caso.txt")
+    if t_eval is None and os.path.exists(caso_txt):
+        with open(caso_txt, encoding="utf-8") as fh:
+            caso = dict(linea.strip().split("=", 1) for linea in fh if "=" in linea)
+        t_eval = float(caso.get("t", 0.0))
+    t_eval = t_eval or 0.0
+    print(f"[INFO] Oleaje de '{args.oleaje}' evaluado en t = {t_eval:.2f} s")
 
-    # Evaluar analíticamente elevación y derivadas de la superficie en el origen (x=0, y=0, t=0)
-    eta_0, d_eta_dx, d_eta_dy = evaluar_punto_oleaje(0.0, 0.0, 0.0, datos_oleaje)
+    # Evaluar analíticamente elevación y derivadas de la superficie en el origen (x=0, y=0, t)
+    eta_0, d_eta_dx, d_eta_dy = evaluar_punto_oleaje(0.0, 0.0, t_eval, datos_oleaje)
 
     # Normal unitaria al plano tangente de la superficie marina en el origen:
     # n = (-d(eta)/dx, -d(eta)/dy, 1) normalizado.
@@ -590,7 +613,12 @@ def main():
 
     # Construir material y mallas del mar (malla polar hasta 400 m + anillo plano hasta 6 km en z = 0)
     mat_mar = crear_material_mar()
-    sea_obj, mar_lejano, num_vertices_mar = construir_mar_pierson_moskowitz(datos_oleaje, mat_mar, t=0.0)
+    sea_obj, mar_lejano, num_vertices_mar = construir_mar_pierson_moskowitz(datos_oleaje, mat_mar, t=t_eval)
+
+    # Plataforma del CAD: la base gira con la ola, la mesa queda nivelada y las patas se estiran entre
+    # ambas como lo ordena la cinemática inversa (plataforma_cad.posar)
+    if hasattr(modulo_plataforma, "posar") and res_plataforma.get("patas"):
+        modulo_plataforma.posar(res_plataforma, rot_quat_ola.to_matrix())
 
     # Pose de la planta sobre la ola en t = 0:
     # En la escena original, la cubierta del flotador estaba en z = 0 y el fondo en z = -0.889 m,
@@ -617,7 +645,11 @@ def main():
     for obj in bpy.data.objects:
         if obj.name in objetos_mar or obj.type in {'CAMERA', 'LIGHT'}:
             continue
-        if obj.name == "Flotador_Ponton" or obj.name.startswith("Base_") or obj.get("tipo_cad") == "base":
+        if obj.get("posado"):
+            # ya está en la pose de la IK (base girada, mesa nivelada): solo se sube con la ola
+            obj.matrix_world = mat_tras_planta @ obj.matrix_world
+            nivelados_ola.append(obj.name)
+        elif obj.name == "Flotador_Ponton" or obj.name.startswith("Base_") or obj.get("tipo_cad") == "base":
             obj.matrix_world = mat_tras_planta @ mat_rot_planta @ obj.matrix_world
             rotados_ola.append(obj.name)
         else:
@@ -695,8 +727,9 @@ def main():
     # cuadro y el campo de olas Pierson-Moskowitz queda visible detrás hasta el horizonte.
     # =========================================================================
     cam_configs = {
-        1: {"name": "Camara_3Cuartos", "pos": (5.8, -5.8, 3.2), "obj": (0.0, 0.0, 1.45)},
-        2: {"name": "Camara_HeroBaja", "pos": (7.0, -4.5, 1.65), "obj": (0.0, 0.0, 1.40)},
+        # La planta va del agua a ~3.7 m (flotador 0.55 m + mesa a 2.3 m + lanzadera de 1.37 m)
+        1: {"name": "Camara_3Cuartos", "pos": (7.6, -7.6, 4.2), "obj": (0.0, 0.0, 1.85)},
+        2: {"name": "Camara_HeroBaja", "pos": (9.2, -5.9, 1.5), "obj": (0.0, 0.0, 1.95)},
         3: {"name": "Camara_Cenital", "pos": (0.0, -0.01, 14.0), "obj": (0.0, 0.0, 0.0)},
         4: {"name": "Camara_Aerea", "pos": (40.0, -40.0, 25.0), "obj": (0.0, 0.0, 0.0)},
     }
