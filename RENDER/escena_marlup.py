@@ -20,6 +20,7 @@ Uso:
 
 import argparse
 import csv
+import glob
 import math
 import os
 import sys
@@ -495,8 +496,15 @@ def main():
     z_mesa_top = 0.0
     res_plataforma = {}
     try:
-        print("[INFO] Construyendo subensamblaje: plataforma.build(z_base=0.0)...")
-        import plataforma
+        # Con las piezas reales del CAD (STL exportados de Fusion en RENDER/cad/) se usan esas;
+        # si no están, la plataforma paramétrica.
+        carpeta_cad = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cad")
+        if glob.glob(os.path.join(carpeta_cad, "*.stl")):
+            print(f"[INFO] Construyendo subensamblaje: plataforma_cad.build(z_base=0.0) desde {carpeta_cad}...")
+            import plataforma_cad as plataforma
+        else:
+            print("[INFO] Construyendo subensamblaje: plataforma.build(z_base=0.0) (paramétrica)...")
+            import plataforma
         plat_out = plataforma.build(z_base=0.0)
         if isinstance(plat_out, dict):
             res_plataforma = plat_out
@@ -527,6 +535,14 @@ def main():
             lanzadera_res = lanzadera.build(z0=z_mesa_top, elevacion_deg=80.0, escala=1.0)
         if isinstance(lanzadera_res, dict) and "altura_total" in lanzadera_res and lanzadera_res["altura_total"] is not None:
             altura_lanzadera = float(lanzadera_res["altura_total"])
+        # La lanzadera se arma centrada en (0, 0); la mesa del CAD puede no estar sobre el origen
+        cx, cy = res_plataforma.get("centro_mesa", (0.0, 0.0))
+        if isinstance(lanzadera_res, dict) and (abs(cx) > 1e-6 or abs(cy) > 1e-6):
+            for nombre in lanzadera_res.get("objetos", []):
+                o = bpy.data.objects.get(nombre)
+                if o is not None:
+                    o.data.transform(mathutils.Matrix.Translation((cx, cy, 0.0)))
+            print(f"[INFO] Lanzadera movida al centro de la mesa ({cx:.3f}, {cy:.3f}) m")
         print(f"[INFO] Lanzadera construida con éxito. Altura total = {altura_lanzadera:.4f} m")
     except Exception as e:  # noqa: BLE001 (a propósito: si un módulo falla, se renderiza el resto)
         print(f"[ERROR] Error al importar o ejecutar lanzadera.build: {e}")
@@ -601,7 +617,7 @@ def main():
     for obj in bpy.data.objects:
         if obj.name in objetos_mar or obj.type in {'CAMERA', 'LIGHT'}:
             continue
-        if obj.name == "Flotador_Ponton" or obj.name.startswith("Base_"):
+        if obj.name == "Flotador_Ponton" or obj.name.startswith("Base_") or obj.get("tipo_cad") == "base":
             obj.matrix_world = mat_tras_planta @ mat_rot_planta @ obj.matrix_world
             rotados_ola.append(obj.name)
         else:
