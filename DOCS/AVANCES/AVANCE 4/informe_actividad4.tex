@@ -52,6 +52,15 @@ La Actividad 4 lleva el controlador validado en el PiL (Actividad 3 \cite{avance
 \label{fig:render}
 \end{figure}
 
+\section{Desarrollo por avances}
+\textit{Avance 1, anteproyecto.} Se definió la planta: una mesa sobre tres cilindros hidráulicos en una base flotante, con el sensor magnetostrictivo de cada cilindro, y el requisito preliminar: error de nivelación menor que \SI{0.2}{\degree} con un mar de $H_s=\SI{0.5}{m}$ y $T_p=\SI{10}{s}$, con un lazo al menos de 3 a 5 veces más rápido que la ola.
+
+\textit{Avance 2, modelado (MiL).} Se modeló en Simscape el actuador hidráulico (válvula 4/3, cilindro y masa móvil) y la plataforma en Simscape Multibody, se implementó la cinemática inversa y se integraron los tres actuadores con un PI de $K_p=6.7$, $K_i=1$, con saturación y anti-windup.
+
+\textit{Avance 3, PiL.} Primero se validó un actuador en un Arduino UNO con código de Embedded Coder: el PiL ideal reprodujo exactamente el MiL y el no ideal cumplió con $M_p=\SI{3.47}{\percent}$ \cite{pil_unitario}. Luego se llevaron los tres PI al mismo MCU, se identificó $G(s)$ del actuador y se diseñó el PI final, $K_p=27.5$, $K_i=1$ \cite{avance3}.
+
+\textit{Avance 4, prototipo.} Se caracterizaron el actuador y el sensor del prototipo PiL, se compararon el lazo abierto y las no idealidades con los modelos previos, y se verificaron en lazo cerrado el seguimiento de consigna, el rechazo del oleaje y los requisitos finales (este informe).
+
 \section{Observaciones de las demostraciones}
 \begin{table}[H]
 \centering
@@ -72,7 +81,7 @@ El PI se había sintonizado a mano & Se identificó $G(s)$ del actuador y el PI 
 \section{Capítulo de construcción}
 
 \subsection{Arquitectura de hardware}
-La Fig.~\ref{fig:arquitectura} muestra el sistema. Un IMU en la base mide su inclinación; la cinemática inversa calcula la longitud de cada cilindro para que la mesa quede horizontal, y tres lazos PI de posición, uno por cilindro, llevan cada vástago a su referencia. En el prototipo, el bloque \texttt{Interfaz MCU} de Simulink muestrea las tres referencias y las tres posiciones medidas a $T_s=\SI{10}{ms}$, las envía al Arduino UNO por USB a \SI{115200}{baud} y recibe los tres comandos $u_i\in[-1,1]$.
+La Fig.~\ref{fig:arquitectura} muestra el sistema, con dos lazos de realimentación. El lazo interno es el de posición: tres PI, uno por cilindro, comparan la referencia con la posición medida por el sensor del cilindro y mueven la válvula. El lazo externo es el de inclinación: un IMU en la base mide su \textit{roll} y su \textit{pitch}, y la cinemática inversa calcula la longitud de cada cilindro para que la mesa quede horizontal. En el prototipo, el bloque \texttt{Interfaz MCU} de Simulink muestrea las tres referencias y las tres posiciones medidas a $T_s=\SI{10}{ms}$, las envía al Arduino UNO por USB a \SI{115200}{baud} y recibe los tres comandos $u_i\in[-1,1]$.
 
 \begin{figure*}[t]
 \centering
@@ -126,9 +135,9 @@ La Fig.~\ref{fig:foto} muestra el prototipo durante la corrida final: el Arduino
 \end{figure}
 
 \subsection{Calibración del sensor}
-\textit{Procedimiento.} Se tomó el bloque \texttt{Linear encoder} de \texttt{Model\_aaronC.slx}, el mismo del PiL, con sus cuatro no idealidades (sesgo de \SI{0.09}{mm}, histéresis de \SI{0.004}{mm}, ruido de $\sigma=\SI{4.4}{mm}$ y ADC de 10 bits). Se le aplicó una rampa lenta de 0 a \SI{450}{mm} y de vuelta, en \SI{90}{s}, y luego la posición fija en \SI{225}{mm} durante \SI{20}{s}. La referencia es la posición del vástago en la simulación. Se ajustó por mínimos cuadrados la recta entre cuentas y milímetros (\texttt{caracterizacion\_planta.m}).
+\textit{Procedimiento.} Se tomó el bloque \texttt{Linear encoder} de \texttt{Model\_aaronC.slx}, el mismo del PiL, con sus cuatro no idealidades (incertidumbre de linealidad de $\pm\SI{0.09}{mm}$ en el peor caso, histéresis de \SI{0.004}{mm}, ruido de $\sigma=\SI{4.4}{mm}$ y ADC de 10 bits). Se le aplicó una rampa lenta de 0 a \SI{450}{mm} y de vuelta, en \SI{90}{s}, y luego la posición fija en \SI{225}{mm} durante \SI{20}{s}. La referencia es la posición del vástago en la simulación. Se ajustó por mínimos cuadrados la recta entre cuentas y milímetros (\texttt{caracterizacion\_planta.m}).
 
-\textit{Resultado.} La pendiente es de \SI{2.2748}{cuentas/mm} frente a la ideal de $1024/450=\SI{2.2756}{cuentas/mm}$, con un desplazamiento de 0.49 cuentas: el sesgo de \SI{0.09}{mm} equivale a 0.2 cuentas. Sin ruido, el residuo de la recta es de 0.29 cuentas RMS, el error de redondeo del ADC. Con ruido, la desviación con la posición fija es de 10.2 cuentas (\SI{4.48}{mm}), y es lo que domina la incertidumbre: la cuantización (\SI{0.44}{mm}), la linealidad y la histéresis quedan uno o dos órdenes por debajo. Su efecto se ve en la nivelación (Sec.~\ref{sec:comparacion}): el ruido triplica el comando RMS de las válvulas y sube el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
+\textit{Resultado.} La pendiente es de \SI{2.2748}{cuentas/mm} frente a la ideal de $1024/450=\SI{2.2756}{cuentas/mm}$, con un desplazamiento de 0.49 cuentas: la incertidumbre de linealidad, de \SI{0.09}{mm}, equivale a 0.2 cuentas. Sin ruido, el residuo de la recta es de 0.29 cuentas RMS, el error de redondeo del ADC. Con ruido, la desviación con la posición fija es de 10.2 cuentas (\SI{4.48}{mm}), y es lo que domina la incertidumbre: la cuantización (\SI{0.44}{mm}), la linealidad y la histéresis quedan uno o dos órdenes por debajo. Su efecto se ve en la nivelación (Sec.~\ref{sec:comparacion}): el ruido triplica el comando RMS de las válvulas y sube el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
 
 \subsection{Caracterización del actuador}
 \textit{Procedimiento.} Con el vástago en $x_0=\SI{0.23}{m}$, a media carrera, se aplicó en lazo abierto un escalón de comando $u$ al modelo no lineal (\texttt{PISTON MODEL}) y se midió la velocidad del vástago en régimen. Se barrieron 63 valores entre $-1$ y $1$, con paso de 0.002 cerca de cero para ubicar la zona muerta.
@@ -191,7 +200,7 @@ La Tabla~\ref{tab:noideal} compara el modelo no ideal de la Actividad 3 con el d
 \toprule
 No idealidad & Actividad 3 & Actividad 4 \\
 \midrule
-Linealidad (sesgo) & \SI{0.09}{mm} & \SI{0.09}{mm} \\
+Linealidad (incertidumbre) & $\pm\SI{0.09}{mm}$ & $\pm\SI{0.09}{mm}$ \\
 Histéresis & \SI{0.004}{mm} & \SI{0.004}{mm} \\
 Cuantización ADC & \SI{0.44}{mm} & \SI{0.44}{mm} \\
 Ruido & --- & $\sigma=\SI{4.4}{mm}$ (10 LSB) \\
@@ -230,7 +239,14 @@ RAM de \SI{7.4}{GB} & Una corrida a la vez, sin Mechanics Explorer \\
 
 \subsection{Implementación en el microcontrolador}
 \label{sec:control}
-El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}, y se discretizó por Tustin a $T_s=\SI{10}{ms}$:
+El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}. La Fig.~\ref{fig:lgr} muestra el lugar de las raíces al variar $K_p$: con $K_p=27.5$ los polos dominantes en lazo cerrado son reales, en \SIlist{-31.6;-57.8}{s^{-1}}, dentro de la región de $\zeta\ge0.59$ que corresponde a $M_p\le\SI{10}{\percent}$; el polo en \SI{-0.036}{s^{-1}} casi se cancela con el cero del PI. El PI se discretizó por Tustin a $T_s=\SI{10}{ms}$:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{lgr.pdf}
+\caption{Lugar de las raíces del lazo de posición, $L(s)=K_p\frac{s+K_i/K_p}{s}G(s)$, con el retardo aproximado por Padé. Los cuadrados son los polos con $K_p=27.5$; las rectas discontinuas, $\zeta=0.59$.}
+\label{fig:lgr}
+\end{figure}
 \begin{equation}
 \begin{aligned}
 I_i[k] &= I_i[k-1]+\tfrac{K_iT_s}{2}\big(e_i[k]+e_i[k-1]\big),\\
@@ -301,7 +317,7 @@ Base de \SI{15}{\degree} & 15.00 & 8.04 & 1.88 & 1.18 & $-19.7$ \\
 
 \subsection{Comparación MiL, PiL y prototipo}
 \label{sec:comparacion}
-La Tabla~\ref{tab:comparacion} compara las tres respuestas ante las mismas dos pruebas: el MiL (controlador en el PC, sensor ideal), el PiL ideal (controlador en el Arduino) y el prototipo, que es el PiL con el sensor no ideal. El PiL ideal coincide con el MiL en todas las métricas, con error RMS nulo entre ambos: el código del ATmega328P calcula lo mismo que el modelo, y el \textit{lockstep} impide que la comunicación retrase la planta. Las diferencias del prototipo vienen solo del sensor. En el escalón grande la válvula pasa casi todo el recorrido saturada y las métricas no cambian; el error final baja de 0.099 a \SI{0.033}{mm} porque el sesgo y el redondeo del ADC se compensan en parte. En el oleaje, el ruido sube el comando RMS de 0.044 a 0.135 y el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
+La Tabla~\ref{tab:comparacion} compara las tres respuestas ante las mismas dos pruebas: el MiL (controlador en el PC, sensor ideal), el PiL ideal (controlador en el Arduino) y el prototipo, que es el PiL con el sensor no ideal. El PiL ideal coincide con el MiL en todas las métricas, con error RMS nulo entre ambos: el código del ATmega328P calcula lo mismo que el modelo, y el \textit{lockstep} impide que la comunicación retrase la planta. Las diferencias del prototipo vienen solo del sensor. En el escalón grande la válvula pasa casi todo el recorrido saturada y las métricas no cambian; el error final baja de 0.099 a \SI{0.033}{mm} porque el error de linealidad y el redondeo del ADC se compensan en parte. En el oleaje, el ruido sube el comando RMS de 0.044 a 0.135 y el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
 
 \begin{table}[H]
 \centering
@@ -360,6 +376,7 @@ Como recomendación, el siguiente paso es un ensayo \textit{Hardware-in-the-Loop
 
 % =====================================================================
 \begin{thebibliography}{9}
+\bibitem{pil_unitario} A. Salas, M. Solís y E. Valle, ``MARLUP: Actividad 3 -- Desarrollo de sistema Processor-in-the-Loop'', 2026.
 \bibitem{avance3} A. Salas, M. Solís y E. Valle, ``MARLUP: Processor-in-the-Loop de una plataforma de nivelación con tres cilindros hidráulicos'', 2026.
 \bibitem{rexroth} Bosch Rexroth AG, ``Hydraulic cylinder, mill type, series CDH1/CGH1,'' hoja de datos RE 17331/09.05, 2005.
 \bibitem{rexroth_4wree} Bosch Rexroth AG, ``Proportional directional valves, types 4WRE and 4WREE, size 6 and 10,'' hoja de datos RE 29061/11.12, 2012.
