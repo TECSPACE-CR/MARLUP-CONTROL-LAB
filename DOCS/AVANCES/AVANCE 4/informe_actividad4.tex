@@ -47,7 +47,7 @@ La Actividad 4 lleva el controlador validado en el PiL (Actividad 3 \cite{avance
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\columnwidth]{marlup_cam1.png}
+\includegraphics[width=0.9\columnwidth]{marlup_colab.jpg}
 \caption{MARLUP renderizado con las piezas del CAD: flotador, base, tres cilindros, mesa y la lanzadera del GIA-UCR.}
 \label{fig:render}
 \end{figure}
@@ -62,10 +62,8 @@ La Actividad 4 lleva el controlador validado en el PiL (Actividad 3 \cite{avance
 \toprule
 Observación & Acción \\
 \midrule
-\pendiente{observación del 6/11} & \pendiente{acción} \\
-\pendiente{observación del 13/11} & \pendiente{acción} \\
-Comparar MiL, PiL y prototipo con métricas & Tabla~\ref{tab:comparacion} \\
-Tabla de requisitos anteproyecto contra final & Tabla~\ref{tab:requisitos} \\
+El PiL incluía un solo pistón & Los tres PI corren en el mismo MCU, en un único bloque Model en modo PIL (Sec.~\ref{sec:control}) \\
+El PI se había sintonizado a mano & Se identificó $G(s)$ del actuador y el PI se diseñó con sobreimpulso, tiempo de establecimiento, error en régimen y márgenes (Sec.~\ref{sec:control}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -102,34 +100,15 @@ Inclinación base & IMU por I\textsuperscript{2}C & A4, A5 \\
 \end{tabularx}
 \end{table}
 
-\subsection{Lista de materiales}
-La Tabla~\ref{tab:bom} separa lo que forma el prototipo de lo que llevaría la planta física, que se cotizó como referencia y no se compró.
+\subsection{Prototipo}
+La Fig.~\ref{fig:foto} muestra el prototipo durante la corrida final: el Arduino UNO ejecuta los tres PI mientras la plataforma se simula en el PC, al fondo en Mechanics Explorer.
 
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Lista de materiales}
-\label{tab:bom}
-\small
-\begin{tabularx}{\columnwidth}{Lcl}
-\toprule
-Componente & Cant. & Costo \\
-\midrule
-\multicolumn{3}{l}{\textbf{Prototipo PiL} (disponible)} \\
-Arduino UNO R3 (ATmega328P) & 1 & \pendiente{₡} \\
-Cable USB A--B & 1 & \pendiente{₡} \\
-PC con MATLAB R2026a y Embedded Coder (licencia TEC) & 1 & --- \\
-\midrule
-\multicolumn{3}{l}{\textbf{Planta física} (referencia, no comprada)} \\
-Cilindro CDH1 40/28, carrera \SI{450}{mm}, con sensor & 3 & \pendiente{₡} \\
-Válvula proporcional 4WREE~6, \SI{32}{L/min} & 3 & \pendiente{₡} \\
-Unidad hidráulica de \SI{160}{bar} con alivio & 1 & \pendiente{₡} \\
-IMU de 6 ejes, I\textsuperscript{2}C & 1 & \pendiente{₡} \\
-Amplificadores, divisores y filtros RC & 3 & \pendiente{₡} \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\pendiente{fotografía del Arduino conectado al PC durante una corrida PiL}
+\includegraphics[width=0.6\columnwidth]{arduino_pil.jpg}
+\caption{Prototipo PiL: Arduino UNO conectado por USB al PC, con la simulación de MARLUP al fondo.}
+\label{fig:foto}
+\end{figure}
 
 \subsection{Calibración del sensor}
 \textit{Procedimiento.} Se tomó el bloque \texttt{Linear encoder} de \texttt{Model\_aaronC.slx}, el mismo del PiL, con sus cuatro no idealidades (sesgo de \SI{0.09}{mm}, histéresis de \SI{0.004}{mm}, ruido de $\sigma=\SI{4.4}{mm}$ y ADC de 10 bits). Se le aplicó una rampa lenta de 0 a \SI{450}{mm} y de vuelta, en \SI{90}{s}, y luego la posición fija en \SI{225}{mm} durante \SI{20}{s}. La referencia es la posición del vástago en la simulación. Se ajustó por mínimos cuadrados la recta entre cuentas y milímetros (\texttt{caracterizacion\_planta.m}).
@@ -158,6 +137,7 @@ Velocidad de saturación \un{m/s} ($|u|=1$) & 0.434 & 0.294 \\
 \end{table}
 
 \subsection{Lazo abierto frente al modelo}
+\label{sec:lazoabierto}
 El modelo de diseño es la función de transferencia identificada en la Actividad 3,
 \begin{equation}
 G(s)=\frac{X(s)}{U(s)}=\frac{0.636\,e^{-0.0088s}}{s\,(0.0085s+1)},
@@ -234,6 +214,7 @@ RAM de \SI{7.4}{GB} & Una corrida a la vez, sin Mechanics Explorer \\
 \section{Capítulo de control}
 
 \subsection{Implementación en el microcontrolador}
+\label{sec:control}
 El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}, y se discretizó por Tustin a $T_s=\SI{10}{ms}$:
 \begin{equation}
 \begin{aligned}
@@ -291,7 +272,7 @@ Base de \SI{15}{\degree} & 15.00 & 8.04 & 1.88 & 1.18 & $-19.7$ \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\columnwidth]{marlup_15g_cam1.png}
+\includegraphics[width=0.9\columnwidth]{marlup_15g_colab.jpg}
 \caption{Pose del pico del caso de \SI{15}{\degree}: la base sigue la ola y la mesa queda nivelada.}
 \label{fig:render15}
 \end{figure}
@@ -343,7 +324,7 @@ Cálculo dentro del periodo & $\le\SI{10}{ms}$ & \SI{0.33}{ms} & --- \\
 \end{tabularx}
 \end{table*}
 
-La Tabla~\ref{tab:requisitos} relaciona cada requisito con su valor medido en el prototipo. Todos se cumplen. Fuera del requisito queda solo el caso más severo, la base a \SI{15}{\degree}, en que la mesa llega a \SI{1.88}{\degree}: la válvula no da la velocidad que pide la ola (Sec.~ef{sec:lazoabierto}).
+La Tabla~\ref{tab:requisitos} relaciona cada requisito con su valor medido en el prototipo. Todos se cumplen. Fuera del requisito queda solo el caso más severo, la base a \SI{15}{\degree}, en que la mesa llega a \SI{1.88}{\degree}: la válvula no da la velocidad que pide la ola (Sec.~\ref{sec:lazoabierto}).
 
 % =====================================================================
 \section{Conclusiones}
