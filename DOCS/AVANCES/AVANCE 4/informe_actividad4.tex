@@ -81,6 +81,21 @@ La Fig.~\ref{fig:arquitectura} muestra el sistema. Un IMU en la base mide su inc
 \label{fig:arquitectura}
 \end{figure*}
 
+\subsection{Cinemática inversa}
+Cada pata une la base con una junta universal y la mesa con un pasador, así que la mesa gira alrededor del centro de la base. Para dejarla horizontal se le ordena, respecto de la base, la rotación inversa de la base, $R_b^{\top}=R_y(-\theta_b)\,R_x(-\alpha_b)$, a la altura nominal $Z_0$. La longitud de cada cilindro es la distancia entre sus anclajes (Fig.~\ref{fig:cinematica}):
+\begin{equation}
+\ell_i=\big\lVert R_b^{\top}\big(\mathbf{p}_i+Z_0\hat{\mathbf{k}}\big)-\mathbf{b}_i\big\rVert,\qquad x_{ref,i}=\ell_i-\ell_0+x_0,
+\label{eq:ik}
+\end{equation}
+con $\mathbf{b}_i=R_B(\cos\phi_i,\sin\phi_i,0)$, $\mathbf{p}_i=R_T(\cos\phi_i,\sin\phi_i,0)$ y $\phi_i\in\{\SI{-30}{\degree},\SI{90}{\degree},\SI{210}{\degree}\}$. La geometría se midió en el ensamble CAD: $R_B=\SI{0.761}{m}$, $R_T=\SI{0.143}{m}$, $Z_0=\SI{1.377}{m}$ y $\ell_0=\SI{1.509}{m}$; $x_0=\SI{0.23}{m}$ deja cada vástago a media carrera.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{cinematica.pdf}
+\caption{Modelo cinemático. (a) Marcos de la base $\{0\}$ y de la mesa $\{P\}$ y longitudes de los cilindros en la pose nominal. (b) Construcción de~\eqref{eq:ik} sobre la pata 1: $\mathbf{b}_1$ es el anclaje inferior, $\mathbf{p}_1$ el superior y $L_1$ la norma de su diferencia.}
+\label{fig:cinematica}
+\end{figure*}
+
 \subsection{Esquemático e interfaz eléctrica}
 La Tabla~\ref{tab:interfaz} da la conexión de cada cilindro con el ATmega328P en el sistema físico, la misma que modela el PiL. El sensor magnetostrictivo de \SIrange{0}{10}{V} pasa por un divisor 1:2 al ADC de 10 bits; el comando sale como PWM de 8 bits, un filtro RC lo vuelve continuo y un amplificador lo lleva a los $\pm\SI{10}{V}$ de la válvula 4WREE~6 \cite{rexroth_4wree}. El IMU va por I\textsuperscript{2}C.
 
