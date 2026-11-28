@@ -235,7 +235,14 @@ Se aplicó un escalón de referencia de 0 a \SI{400}{mm} a un cilindro (Fig.~\re
 \end{figure*}
 
 \subsection{Rechazo de perturbación}
-La perturbación es el oleaje de Pierson--Moskowitz con $H_s=\SI{2}{m}$ y $T_p=\SI{10}{s}$, que inclina la base hasta \SI{2.87}{\degree} en \textit{pitch}. La mesa queda en \SI{0.58}{\degree} con el controlador en el Arduino y el sensor ruidoso, y el RMS de la inclinación baja \SI{18.3}{dB}. Para exigir más se usaron olas de $T_p=\SI{12}{s}$ que inclinan la base \SIlist{5;10;15}{\degree} (Tabla~\ref{tab:oleaje}, Figs.~\ref{fig:resultados} y~\ref{fig:oleaje}): el sistema se mantiene estable y la atenuación es de casi \SI{20}{dB} en todos los casos. Lo que queda en la mesa tiene la forma de la ola, levemente atrasado: es el atraso de los cilindros al seguir su referencia, que crece con la ola.
+La perturbación es el oleaje de Pierson--Moskowitz con $H_s=\SI{2}{m}$ y $T_p=\SI{10}{s}$ (Fig.~\ref{fig:espectro}), sintetizado con 100 frecuencias y 50 direcciones con fases fijas para que todas las corridas vean el mismo mar. La base se apoya en el plano tangente a la superficie, y su inclinación es la pendiente del mar: llega a \SI{2.87}{\degree} en \textit{pitch}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{espectro_pm.pdf}
+\caption{Oleaje con $H_s=\SI{2}{m}$ y $T_p=\SI{10}{s}$. Izquierda: espectro de Pierson--Moskowitz con las 100 frecuencias de la síntesis. Centro: una realización de la superficie con el marco de la base en el origen (escala vertical exagerada). Derecha: el plano tangente en el origen, cuyas pendientes inclinan la base.}
+\label{fig:espectro}
+\end{figure*} La mesa queda en \SI{0.58}{\degree} con el controlador en el Arduino y el sensor ruidoso, y el RMS de la inclinación baja \SI{18.3}{dB}. Para exigir más se usaron olas de $T_p=\SI{12}{s}$ que inclinan la base \SIlist{5;10;15}{\degree} (Tabla~\ref{tab:oleaje}, Figs.~\ref{fig:resultados} y~\ref{fig:oleaje}): el sistema se mantiene estable y la atenuación es de casi \SI{20}{dB} en todos los casos. Lo que queda en la mesa tiene la forma de la ola, levemente atrasado: es el atraso de los cilindros al seguir su referencia, que crece con la ola.
 
 \begin{table}[H]
 \centering
