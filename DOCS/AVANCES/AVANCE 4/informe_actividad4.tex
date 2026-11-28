@@ -82,7 +82,7 @@ La Fig.~\ref{fig:arquitectura} muestra el sistema. Un IMU en la base mide su inc
 \end{figure*}
 
 \subsection{Esquemático e interfaz eléctrica}
-La Tabla~\ref{tab:interfaz} da la conexión de cada cilindro con el ATmega328P en el sistema físico, la misma que modela el PiL. El sensor magnetostrictivo de \SIrange{0}{10}{V} pasa por un divisor 1:2 al ADC de 10 bits; el comando sale como PWM de 8 bits, un filtro RC lo vuelve continuo y un amplificador lo lleva a los $\pm\SI{10}{V}$ de la válvula 4WREE~6 \cite{rexroth_4wree}. El IMU va por I\textsuperscript{2}C. \pendiente{insertar el esquemático dibujado (divisores, filtros RC, amplificadores, IMU, fuentes)}
+La Tabla~\ref{tab:interfaz} da la conexión de cada cilindro con el ATmega328P en el sistema físico, la misma que modela el PiL. El sensor magnetostrictivo de \SIrange{0}{10}{V} pasa por un divisor 1:2 al ADC de 10 bits; el comando sale como PWM de 8 bits, un filtro RC lo vuelve continuo y un amplificador lo lleva a los $\pm\SI{10}{V}$ de la válvula 4WREE~6 \cite{rexroth_4wree}. El IMU va por I\textsuperscript{2}C.
 
 \begin{table}[H]
 \centering
