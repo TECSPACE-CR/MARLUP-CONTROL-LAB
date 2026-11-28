@@ -1,0 +1,371 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\sisetup{output-decimal-marker={.}}
+\graphicspath{{figuras/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+% Marcas de trabajo pendiente: se buscan con "PENDIENTE" antes de entregar
+\newcommand{\pendiente}[1]{\textcolor{red}{[PENDIENTE: #1]}}
+\newcommand{\un}[1]{[\si{#1}]}
+
+\begin{document}
+
+\title{MARLUP: Actividad 4 -- Construcción y control\\del prototipo Processor-in-the-Loop}
+
+\author{
+\IEEEauthorblockN{Aarón Salas Alvarado, Mónica Solís Murillo, Eduardo Valle Arriola}
+\IEEEauthorblockA{Instituto Tecnológico de Costa Rica\\
+Laboratorio de Control Automático, Prof. Adolfo Chaves Jiménez}
+}
+
+\maketitle
+
+\begin{abstract}
+MARLUP nivela una mesa de lanzamiento montada sobre un flotador con tres cilindros hidráulicos de \SI{160}{bar}. Como la planta no puede construirse en el curso, el prototipo es un sistema \textit{Processor-in-the-Loop} (PiL): los tres controladores PI corren en un Arduino UNO con código generado por Embedded Coder, y la planta hidráulica, el oleaje y el sensor de posición con sus no idealidades se simulan en Simscape Multibody. Este informe reúne los capítulos de construcción y de control. El actuador se caracterizó en lazo abierto: zona muerta de $|u|<0.002$, menor que medio paso del PWM, y velocidad máxima de \SI{0.434}{m/s} al extender y \SI{0.294}{m/s} al retraer. El sensor da \SI{2.275}{cuentas/mm} con un ruido de 10 cuentas (\SI{4.5}{mm}). En lazo cerrado el vástago sigue un escalón de \SI{400}{mm} con \SI{0.75}{\percent} de sobreimpulso y \SI{0.95}{s} de establecimiento, y con un oleaje de $H_s=\SI{2}{m}$ la mesa no pasa de \SI{0.58}{\degree}, dentro del requisito de \SI{1}{\degree}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Processor-in-the-Loop, control hidráulico, plataforma de nivelación, caracterización, oleaje.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introducción}
+La Actividad 4 lleva el controlador validado en el PiL (Actividad 3 \cite{avance3}) a la planta. En MARLUP la planta son tres cilindros Bosch Rexroth CDH1 de \SI{40}{mm} con válvulas proporcionales, alimentados a \SI{160}{bar} y montados sobre un flotador hexagonal de \SI{3}{m} en el mar (Fig.~\ref{fig:render}). Su construcción no es viable en el curso por costo, por el riesgo de trabajar con aceite a alta presión y porque la perturbación, el oleaje, no puede reproducirse en el laboratorio. Por eso el prototipo es el PiL de los tres pistones: el mismo microcontrolador y el mismo flujo de generación de código de la Actividad 3, con la planta no lineal en Simscape. Cada ensayo que el enunciado pide sobre la planta física se hizo sobre ese modelo con el mismo procedimiento que se usaría en el banco, y así se indica en cada sección.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\columnwidth]{marlup_cam1.png}
+\caption{MARLUP renderizado con las piezas del CAD: flotador, base, tres cilindros, mesa y la lanzadera del GIA-UCR.}
+\label{fig:render}
+\end{figure}
+
+\section{Observaciones de las demostraciones}
+\begin{table}[H]
+\centering
+\caption{Observaciones recibidas y acciones tomadas}
+\label{tab:obs}
+\small
+\begin{tabularx}{\columnwidth}{LL}
+\toprule
+Observación & Acción \\
+\midrule
+\pendiente{observación del 6/11} & \pendiente{acción} \\
+\pendiente{observación del 13/11} & \pendiente{acción} \\
+Comparar MiL, PiL y prototipo con métricas & Tabla~\ref{tab:comparacion} \\
+Tabla de requisitos anteproyecto contra final & Tabla~\ref{tab:requisitos} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Capítulo de construcción}
+
+\subsection{Arquitectura de hardware}
+La Fig.~\ref{fig:arquitectura} muestra el sistema. Un IMU en la base mide su inclinación; la cinemática inversa calcula la longitud de cada cilindro para que la mesa quede horizontal, y tres lazos PI de posición, uno por cilindro, llevan cada vástago a su referencia. En el prototipo, el bloque \texttt{Interfaz MCU} de Simulink muestrea las tres referencias y las tres posiciones medidas a $T_s=\SI{10}{ms}$, las envía al Arduino UNO por USB a \SI{115200}{baud} y recibe los tres comandos $u_i\in[-1,1]$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_cascada.pdf}
+\caption{Arquitectura de MARLUP. La inclinación de la base entra a la cinemática inversa; los tres PI de posición corren en el Arduino y la plataforma se simula en Simscape Multibody.}
+\label{fig:arquitectura}
+\end{figure*}
+
+\subsection{Esquemático e interfaz eléctrica}
+La Tabla~\ref{tab:interfaz} da la conexión de cada cilindro con el ATmega328P en el sistema físico, la misma que modela el PiL. El sensor magnetostrictivo de \SIrange{0}{10}{V} pasa por un divisor 1:2 al ADC de 10 bits; el comando sale como PWM de 8 bits, un filtro RC lo vuelve continuo y un amplificador lo lleva a los $\pm\SI{10}{V}$ de la válvula 4WREE~6 \cite{rexroth_4wree}. El IMU va por I\textsuperscript{2}C. \pendiente{insertar el esquemático dibujado (divisores, filtros RC, amplificadores, IMU, fuentes)}
+
+\begin{table}[H]
+\centering
+\caption{Conexiones de un cilindro ($i=1,2,3$) con el Arduino UNO}
+\label{tab:interfaz}
+\small
+\begin{tabularx}{\columnwidth}{lLl}
+\toprule
+Señal & Cadena & Pin \\
+\midrule
+Posición $x_i$ & Sensor \SIrange{0}{10}{V} $\rightarrow$ divisor 1:2 $\rightarrow$ ADC & A0, A1, A2 \\
+Comando $u_i$ & PWM \SI{490}{Hz} $\rightarrow$ RC $\rightarrow$ amplificador $\pm\SI{10}{V}$ & D9, D10, D11 \\
+Inclinación base & IMU por I\textsuperscript{2}C & A4, A5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lista de materiales}
+La Tabla~\ref{tab:bom} separa lo que forma el prototipo de lo que llevaría la planta física, que se cotizó como referencia y no se compró.
+
+\begin{table}[H]
+\centering
+\caption{Lista de materiales}
+\label{tab:bom}
+\small
+\begin{tabularx}{\columnwidth}{Lcl}
+\toprule
+Componente & Cant. & Costo \\
+\midrule
+\multicolumn{3}{l}{\textbf{Prototipo PiL} (disponible)} \\
+Arduino UNO R3 (ATmega328P) & 1 & \pendiente{₡} \\
+Cable USB A--B & 1 & \pendiente{₡} \\
+PC con MATLAB R2026a y Embedded Coder (licencia TEC) & 1 & --- \\
+\midrule
+\multicolumn{3}{l}{\textbf{Planta física} (referencia, no comprada)} \\
+Cilindro CDH1 40/28, carrera \SI{450}{mm}, con sensor & 3 & \pendiente{₡} \\
+Válvula proporcional 4WREE~6, \SI{32}{L/min} & 3 & \pendiente{₡} \\
+Unidad hidráulica de \SI{160}{bar} con alivio & 1 & \pendiente{₡} \\
+IMU de 6 ejes, I\textsuperscript{2}C & 1 & \pendiente{₡} \\
+Amplificadores, divisores y filtros RC & 3 & \pendiente{₡} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\pendiente{fotografía del Arduino conectado al PC durante una corrida PiL}
+
+\subsection{Calibración del sensor}
+\textit{Procedimiento.} Se tomó el bloque \texttt{Linear encoder} de \texttt{Model\_aaronC.slx}, el mismo del PiL, con sus cuatro no idealidades (sesgo de \SI{0.09}{mm}, histéresis de \SI{0.004}{mm}, ruido de $\sigma=\SI{4.4}{mm}$ y ADC de 10 bits). Se le aplicó una rampa lenta de 0 a \SI{450}{mm} y de vuelta, en \SI{90}{s}, y luego la posición fija en \SI{225}{mm} durante \SI{20}{s}. La referencia es la posición del vástago en la simulación. Se ajustó por mínimos cuadrados la recta entre cuentas y milímetros (\texttt{caracterizacion\_planta.m}).
+
+\textit{Resultado.} La pendiente es de \SI{2.2748}{cuentas/mm} frente a la ideal de $1024/450=\SI{2.2756}{cuentas/mm}$, con un desplazamiento de 0.49 cuentas: el sesgo de \SI{0.09}{mm} equivale a 0.2 cuentas. Sin ruido, el residuo de la recta es de 0.29 cuentas RMS, el error de redondeo del ADC. Con ruido, la desviación con la posición fija es de 10.2 cuentas (\SI{4.48}{mm}), y es lo que domina la incertidumbre: la cuantización (\SI{0.44}{mm}), la linealidad y la histéresis quedan uno o dos órdenes por debajo. Su efecto se ve en la nivelación (Sec.~\ref{sec:comparacion}): el ruido triplica el comando RMS de las válvulas y sube el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
+
+\subsection{Caracterización del actuador}
+\textit{Procedimiento.} Con el vástago en $x_0=\SI{0.23}{m}$, a media carrera, se aplicó en lazo abierto un escalón de comando $u$ al modelo no lineal (\texttt{PISTON MODEL}) y se midió la velocidad del vástago en régimen. Se barrieron 63 valores entre $-1$ y $1$, con paso de 0.002 cerca de cero para ubicar la zona muerta.
+
+\textit{Resultado.} La Tabla~\ref{tab:actuador} resume la curva. El vástago se mueve desde $|u|=0.002$, así que la zona muerta de la válvula es menor que medio paso del PWM de 8 bits ($\Delta u/2=0.0039$): en la práctica, la resolución del comando es la que fija la zona muerta. La curva no es simétrica, porque el área anular es la mitad de la del pistón, y se aplana al crecer $u$: la caída de presión en la válvula sigue la ecuación de orificio. La saturación de velocidad es de \SI{0.434}{m/s} al extender y \SI{0.294}{m/s} al retraer, con $u=\pm1$.
+
+\begin{table}[H]
+\centering
+\caption{Curva estática del actuador (modelo no lineal, $x_0=\SI{0.23}{m}$)}
+\label{tab:actuador}
+\small
+\begin{tabularx}{\columnwidth}{lCC}
+\toprule
+Magnitud & Extensión & Retracción \\
+\midrule
+Zona muerta, $|u|$ & 0.002 & 0.002 \\
+Ganancia en señal pequeña \un{m/s} ($|u|=0.05$) & 0.76 & 0.48 \\
+Velocidad de saturación \un{m/s} ($|u|=1$) & 0.434 & 0.294 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lazo abierto frente al modelo}
+El modelo de diseño es la función de transferencia identificada en la Actividad 3,
+\begin{equation}
+G(s)=\frac{X(s)}{U(s)}=\frac{0.636\,e^{-0.0088s}}{s\,(0.0085s+1)},
+\label{eq:G}
+\end{equation}
+con la ganancia promedio de extensión y retracción. La Tabla~\ref{tab:lazoabierto} compara la posición del modelo no lineal con la de~\eqref{eq:G} ante el mismo escalón durante \SI{0.5}{s}. En señal pequeña la diferencia es de \SI{2.1}{mm} RMS y la velocidad difiere un \SI{20}{\percent} en cada sentido, el precio de usar una sola ganancia. En señal grande $G(s)$ sobrestima la velocidad 1.5 a 2 veces, porque no ve la saturación.
+
+\begin{table}[H]
+\centering
+\caption{Escalón en lazo abierto: modelo no lineal frente a $G(s)$}
+\label{tab:lazoabierto}
+\small
+\begin{tabularx}{\columnwidth}{lCCC}
+\toprule
+$u$ & $v$ no lineal \un{m/s} & $v$ de $G(s)$ \un{m/s} & RMSE \un{mm} \\
+\midrule
+$+0.05$ & 0.038 & 0.032 & 2.1 \\
+$-0.05$ & $-0.024$ & $-0.032$ & 2.1 \\
+$+1$ & 0.434 & 0.636 & 60.7 \\
+$-1$ & $-0.293$ & $-0.636$ & 97.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Ajuste del modelo.} Se mantiene~\eqref{eq:G} para el diseño del PI: en la nivelación el comando es de \num{0.135} RMS y no satura, así que el lazo opera en señal pequeña. Para los movimientos grandes, el modelo se completa con la curva estática de la Tabla~\ref{tab:actuador} a la entrada de $G(s)$, que fija la velocidad máxima. Es la que explica el caso de la base a \SI{15}{\degree}: seguirla exige hasta \SI{0.7}{m/s}, más de lo que da la válvula abierta.
+
+\subsection{No idealidades medidas frente a las supuestas}
+La Tabla~\ref{tab:noideal} compara el modelo no ideal de la Actividad 3 con el de esta actividad. Se agregó el ruido eléctrico, independiente en cada cilindro: la hoja de datos del ATmega328P da 2 LSB de exactitud \cite{atmega328p}, y 10 LSB representa, con margen, un cableado largo junto a las electroválvulas. La zona muerta y la saturación del actuador no estaban en el modelo de la Actividad 3 como no idealidades aparte; ya las incluye el modelo no lineal de la válvula, y aquí quedan cuantificadas.
+
+\begin{table}[H]
+\centering
+\caption{No idealidades: Actividad 3 frente a Actividad 4}
+\label{tab:noideal}
+\small
+\begin{tabularx}{\columnwidth}{lCC}
+\toprule
+No idealidad & Actividad 3 & Actividad 4 \\
+\midrule
+Linealidad (sesgo) & \SI{0.09}{mm} & \SI{0.09}{mm} \\
+Histéresis & \SI{0.004}{mm} & \SI{0.004}{mm} \\
+Cuantización ADC & \SI{0.44}{mm} & \SI{0.44}{mm} \\
+Ruido & --- & $\sigma=\SI{4.4}{mm}$ (10 LSB) \\
+Zona muerta válvula & no cuantificada & $|u|<0.002$ \\
+Saturación de velocidad & no cuantificada & \SI{0.434}{} / \SI{0.294}{m/s} \\
+Cilindros & 1 & 3, ruido independiente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Seguridad}
+En el prototipo están implementadas las medidas de software: comando saturado en $\pm1$, anti-windup por \textit{clamping} para que el integrador no se cargue con la válvula saturada, y medición limitada al rango del ADC. El PiL corre en \textit{lockstep}: si se pierde la comunicación con el Arduino, la simulación se detiene y no avanza con un comando viejo. Con la base a \SI{15}{\degree} los vástagos quedan a \SI{15}{mm} del tope, así que la cinemática no ordena carreras fuera del cilindro. Para la planta física se prevén una válvula de alivio a \SI{160}{bar}, un paro de emergencia que corte la alimentación de las válvulas, que vuelven al centro cerrado por resorte, y un límite de carrera por software en la referencia.
+
+\subsection{Riesgos materializados}
+\begin{table}[H]
+\centering
+\caption{Riesgos que se materializaron y cómo se atendieron}
+\label{tab:riesgos}
+\small
+\begin{tabularx}{\columnwidth}{LL}
+\toprule
+Riesgo & Atención \\
+\midrule
+La planta hidráulica no puede construirse en el curso & Prototipo PiL de los tres pistones, con el mismo MCU y flujo de código \\
+La mesa giraba solo el \SI{19}{\percent} del ángulo ordenado & Se corrigió la cinemática inversa el 16/11: la mesa gira alrededor del centro de la base; con \SI{1}{\degree} ordenado gira \SI{1.007}{\degree} \\
+En el AVR un \texttt{double} ocupa 4 bytes & Interfaz del controlador en precisión simple \\
+Error \texttt{wrapper.mk} al recompilar el PIL & Script \texttt{limpiar\_pil} \\
+\texttt{linearize} no da resultados confiables & Planta identificada con escalones en lazo abierto \\
+RAM de \SI{7.4}{GB} & Una corrida a la vez, sin Mechanics Explorer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Capítulo de control}
+
+\subsection{Implementación en el microcontrolador}
+El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}, y se discretizó por Tustin a $T_s=\SI{10}{ms}$:
+\begin{equation}
+\begin{aligned}
+I_i[k] &= I_i[k-1]+\tfrac{K_iT_s}{2}\big(e_i[k]+e_i[k-1]\big),\\
+u_i[k] &= \operatorname{sat}_{\pm1}\big(K_p\,e_i[k]+I_i[k]\big),\qquad i=1,2,3.
+\end{aligned}
+\end{equation}
+Los tres PI forman el modelo \texttt{ctrl\_pi3.slx}, del que Embedded Coder genera el código C para el ATmega328P sin firmware escrito a mano. Un bloque Model en modo PIL lo ejecuta en el Arduino: en cada periodo viajan 24 bytes al MCU (tres referencias y tres posiciones) y 12 de vuelta (tres comandos), unos \SI{3.1}{ms} a \SI{115200}{baud}. El paso de los tres PI tarda \SI{316}{\micro s} en promedio y \SI{332}{\micro s} como máximo, el \SI{3.3}{\percent} del periodo. El controlador no se reajustó respecto al validado en la Actividad 3.
+
+\subsection{Seguimiento de consigna}
+Se aplicó un escalón de referencia de 0 a \SI{400}{mm} a un cilindro (Fig.~\ref{fig:escalon}b). La válvula se satura al inicio, el vástago avanza a su velocidad máxima y el anti-windup evita que el integrador se cargue: llega con \SI{0.75}{\percent} de sobreimpulso, se establece en \SI{0.95}{s} y el error final es de \SI{0.03}{mm}. En el escalón pequeño, de \SI{10}{mm} en $x_0$, el sobreimpulso es de \SI{7.2}{\percent} y el establecimiento de \SI{0.20}{s} (Fig.~\ref{fig:escalon}a).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{pi_escalon.pdf}
+\caption{Respuesta al escalón del lazo de posición con el sensor no ideal. (a) \SI{10}{mm} en $x_0$: $G(s)$ y modelo completo. (b) De 0 a \SI{400}{mm} con el controlador en el Arduino. Abajo, el comando de la válvula.}
+\label{fig:escalon}
+\end{figure*}
+
+\subsection{Rechazo de perturbación}
+La perturbación es el oleaje de Pierson--Moskowitz con $H_s=\SI{2}{m}$ y $T_p=\SI{10}{s}$, que inclina la base hasta \SI{2.87}{\degree} en \textit{pitch}. La mesa queda en \SI{0.58}{\degree} con el controlador en el Arduino y el sensor ruidoso, y el RMS de la inclinación baja \SI{18.3}{dB}. Para exigir más se usaron olas de $T_p=\SI{12}{s}$ que inclinan la base \SIlist{5;10;15}{\degree} (Tabla~\ref{tab:oleaje}, Figs.~\ref{fig:resultados} y~\ref{fig:oleaje}): el sistema se mantiene estable y la atenuación es de casi \SI{20}{dB} en todos los casos. Lo que queda en la mesa tiene la forma de la ola, levemente atrasado: es el atraso de los cilindros al seguir su referencia, que crece con la ola.
+
+\begin{table}[H]
+\centering
+\caption{Inclinación pico de la base y de la mesa (PiL, sensor no ideal, \SI{30}{s})}
+\label{tab:oleaje}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{lCCCCC}
+\toprule
+Oleaje & \multicolumn{2}{c}{Base \un{\degree}} & \multicolumn{2}{c}{Mesa \un{\degree}} & Aten. \\
+ & \textit{pitch} & \textit{roll} & \textit{pitch} & \textit{roll} & \un{dB} \\
+\midrule
+$H_s=\SI{2}{m}$, $T_p=\SI{10}{s}$ & 2.87 & 1.50 & 0.58 & 0.38 & $-18.3$ \\
+Base de \SI{5}{\degree} & 5.00 & 2.64 & 0.67 & 0.52 & $-19.7$ \\
+Base de \SI{10}{\degree} & 10.00 & 5.31 & 1.21 & 0.82 & $-20.4$ \\
+Base de \SI{15}{\degree} & 15.00 & 8.04 & 1.88 & 1.18 & $-19.7$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{pil_nivelacion.pdf}
+\caption{Base que se inclina hasta \SI{15}{\degree} ($T_p=\SI{12}{s}$), con el controlador en el Arduino y el sensor no ideal. Arriba \textit{pitch} y abajo \textit{roll}.}
+\label{fig:resultados}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{oleaje_casos.pdf}
+\caption{\textit{Pitch} de la base y de la mesa con bases de \SIlist{5;10}{\degree}, en la misma escala. PiL con el sensor no ideal.}
+\label{fig:oleaje}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\columnwidth]{marlup_15g_cam1.png}
+\caption{Pose del pico del caso de \SI{15}{\degree}: la base sigue la ola y la mesa queda nivelada.}
+\label{fig:render15}
+\end{figure}
+
+\subsection{Comparación MiL, PiL y prototipo}
+\label{sec:comparacion}
+La Tabla~\ref{tab:comparacion} compara las tres respuestas ante las mismas dos pruebas: el MiL (controlador en el PC, sensor ideal), el PiL ideal (controlador en el Arduino) y el prototipo, que es el PiL con el sensor no ideal. El PiL ideal coincide con el MiL en todas las métricas, con error RMS nulo entre ambos: el código del ATmega328P calcula lo mismo que el modelo, y el \textit{lockstep} impide que la comunicación retrase la planta. Las diferencias del prototipo vienen solo del sensor. En el escalón grande la válvula pasa casi todo el recorrido saturada y las métricas no cambian; el error final baja de 0.099 a \SI{0.033}{mm} porque el sesgo y el redondeo del ADC se compensan en parte. En el oleaje, el ruido sube el comando RMS de 0.044 a 0.135 y el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}.
+
+\begin{table}[H]
+\centering
+\caption{Comparación MiL, PiL y prototipo}
+\label{tab:comparacion}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{lCCC}
+\toprule
+Métrica & MiL & PiL ideal & Prototipo \\
+\midrule
+\multicolumn{4}{l}{\textbf{Escalón de 0 a \SI{400}{mm}}} \\
+Sobreimpulso \un{\percent} & 0.75 & 0.75 & 0.75 \\
+$t_s$ al \SI{2}{\percent} \un{s} & 0.95 & 0.95 & 0.95 \\
+$|e_{ss}|$ \un{mm} & 0.099 & 0.099 & 0.033 \\
+Esfuerzo, $u$ RMS & 0.510 & 0.510 & 0.510 \\
+\midrule
+\multicolumn{4}{l}{\textbf{Oleaje $H_s=\SI{2}{m}$, $T_p=\SI{10}{s}$}} \\
+Pico de \textit{pitch} de la mesa \un{\degree} & 0.35 & 0.35 & 0.58 \\
+Pico de \textit{roll} de la mesa \un{\degree} & 0.16 & 0.16 & 0.38 \\
+Esfuerzo, $u$ RMS & 0.044 & 0.044 & 0.135 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requisitos de desempeño}
+\begin{table*}[t]
+\centering
+\caption{Requisitos: anteproyecto, final y valor medido en el prototipo}
+\label{tab:requisitos}
+\small
+\begin{tabularx}{\textwidth}{lllL}
+\toprule
+Anteproyecto & Final & Medido & Justificación del cambio \\
+\midrule
+Mesa $\le\SI{0.2}{\degree}$ con olas de \SI{0.5}{m} & Mesa $\le\SI{1}{\degree}$ con $H_s=\SI{2}{m}$, $T_p=\SI{10}{s}$ & \SI{0.58}{\degree} & Con \SI{0.5}{m} la base apenas se inclinaba \SI{0.7}{\degree}: no exigía a la plataforma. Se pasó a un estado de mar 4, con olas cuatro veces más altas, y se ajustó el límite al de una plataforma de lanzamiento \\
+Sobreimpulso $\le\SI{10}{\percent}$ & Igual & \SI{0.75}{\percent} & --- \\
+$t_s\le\SI{2}{s}$ & Igual & \SI{0.95}{s} & --- \\
+$|e_{ss}|<\SI{2.3}{mm}$ & Igual & \SI{0.03}{mm} & --- \\
+Cálculo dentro del periodo & $\le\SI{10}{ms}$ & \SI{0.33}{ms} & --- \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+La Tabla~\ref{tab:requisitos} relaciona cada requisito con su valor medido en el prototipo. Todos se cumplen. Fuera del requisito queda solo el caso más severo, la base a \SI{15}{\degree}, en que la mesa llega a \SI{1.88}{\degree}: la válvula no da la velocidad que pide la ola (Sec.~ef{sec:lazoabierto}).
+
+% =====================================================================
+\section{Conclusiones}
+\begin{itemize}
+\item El prototipo PiL usa el mismo ATmega328P y el mismo flujo de Embedded Coder de la Actividad 3, ahora con los tres PI, que corren en \SI{0.33}{ms} de los \SI{10}{ms} del periodo y reproducen exactamente la simulación.
+\item El actuador tiene una zona muerta menor que la resolución del PWM y satura en \SI{0.434}{m/s} al extender y \SI{0.294}{m/s} al retraer. $G(s)$ describe bien la señal pequeña, con la que opera la nivelación; la saturación explica el caso de \SI{15}{\degree}.
+\item El ruido del sensor, de 10 cuentas, es la no idealidad dominante: triplica el esfuerzo de control y sube el pico de la mesa de \SI{0.35}{\degree} a \SI{0.58}{\degree}, sin saturar las válvulas.
+\item El sistema sigue la consigna con \SI{0.75}{\percent} de sobreimpulso y \SI{0.95}{s} de establecimiento, y rechaza el oleaje de $H_s=\SI{2}{m}$ con la mesa bajo \SI{1}{\degree}: cumple todos los requisitos finales.
+\end{itemize}
+Como recomendación, el siguiente paso es un ensayo \textit{Hardware-in-the-Loop} o con un cilindro real, en el que el MCU imponga su propio periodo y pueda medirse la latencia del ciclo completo; y, para olas mayores, válvulas de más caudal.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\bibitem{avance3} A. Salas, M. Solís y E. Valle, ``MARLUP: Processor-in-the-Loop de una plataforma de nivelación con tres cilindros hidráulicos'', 2026.
+\bibitem{rexroth} Bosch Rexroth AG, ``Hydraulic cylinder, mill type, series CDH1/CGH1,'' hoja de datos RE 17331/09.05, 2005.
+\bibitem{rexroth_4wree} Bosch Rexroth AG, ``Proportional directional valves, types 4WRE and 4WREE, size 6 and 10,'' hoja de datos RE 29061/11.12, 2012.
+\bibitem{atmega328p} Microchip Technology Inc., ``ATmega328P 8-bit AVR Microcontroller with 32K Bytes In-System Programmable Flash,'' hoja de datos DS40002061B, 2020.
+\end{thebibliography}
+
+\appendix
+\section*{Reproducibilidad y créditos}
+\raggedright
+Repositorio \url{https://github.com/aasalas/LAB-DE-CONTROL-GR5}, rama \texttt{develop}. Caracterización del actuador y del sensor: \texttt{MODELOS/PISTON/caracterizacion\_planta.m}. Escalones: \texttt{MODELOS/PISTON/run\_pil.m}. Oleaje y nivelación: \texttt{MODELOS/CINEMATICA/correr\_pil3.m} y \texttt{exp13\_informe.m}. Renders: \texttt{RENDER/}. La lanzadera la facilitó el equipo CRATER del Grupo de Ingeniería Aeroespacial de la Universidad de Costa Rica.
+
+\end{document}
