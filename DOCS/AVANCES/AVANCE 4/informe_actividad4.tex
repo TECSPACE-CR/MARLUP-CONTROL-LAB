@@ -239,12 +239,12 @@ RAM de \SI{7.4}{GB} & Una corrida a la vez, sin Mechanics Explorer \\
 
 \subsection{Implementación en el microcontrolador}
 \label{sec:control}
-El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}. La Fig.~\ref{fig:lgr} muestra el lugar de las raíces al variar $K_p$: con $K_p=27.5$ los polos dominantes en lazo cerrado son reales, en \SIlist{-31.6;-57.8}{s^{-1}}, dentro de la región de $\zeta\ge0.59$ que corresponde a $M_p\le\SI{10}{\percent}$; el polo en \SI{-0.036}{s^{-1}} casi se cancela con el cero del PI. El PI se discretizó por Tustin a $T_s=\SI{10}{ms}$:
+El PI de cada cilindro, $K_p=\SI{27.5}{m^{-1}}$ y $K_i=\SI{1}{m^{-1}.s^{-1}}$, se diseñó sobre~\eqref{eq:G} con márgenes de \SI{14.1}{dB} y \SI{67.9}{\degree}. La Fig.~\ref{fig:lgr} resume el criterio de diseño: el requisito $M_p\le\SI{10}{\percent}$ exige $\zeta\ge0.59$, y junto con el tiempo de establecimiento define la región admisible del plano $s$ ($\zeta\ge0.59$, $\omega_n\ge\SI{3.4}{rad/s}$). Con el PI elegido, el polo dominante del lazo cerrado queda sobre el eje real, dentro de esa región, y el polo cercano al origen se cancela casi por completo con el cero del PI. El PI se discretizó por Tustin a $T_s=\SI{10}{ms}$:
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{lgr.pdf}
-\caption{Lugar de las raíces del lazo de posición, $L(s)=K_p\frac{s+K_i/K_p}{s}G(s)$, con el retardo aproximado por Padé. Los cuadrados son los polos con $K_p=27.5$; las rectas discontinuas, $\zeta=0.59$.}
+\includegraphics[width=\columnwidth]{lgr_criterios.png}
+\caption{Criterios de diseño del PI. Izquierda: sobreimpulso en función de $\zeta$; $M_p\le\SI{10}{\percent}$ exige $\zeta\ge0.59$. Derecha: región admisible del plano $s$ y polos del lazo cerrado con el cero del PI.}
 \label{fig:lgr}
 \end{figure}
 \begin{equation}
