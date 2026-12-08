@@ -1,8 +1,113 @@
-# LAB-DE-CONTROL-GR5 — MARLUP
+<div align="center">
 
-Plataforma de nivelación **MARLUP** (roll, pitch y heave) con tres actuadores
-hidráulicos. Curso Laboratorio de Control, Instituto Tecnológico de Costa Rica.
-Aarón Salas Alvarado, Mónica Solís Murillo, Eduardo Valle Arriola.
+# MARLUP
+
+### Plataforma marina de nivelación activa para una lanzadera de cohetes
+
+**Tres actuadores hidráulicos mantienen la mesa horizontal sobre el oleaje · Controlador PI corriendo en un Arduino (Processor-in-the-Loop)**
+
+![MATLAB](https://img.shields.io/badge/MATLAB-R2026a-0076A8?logo=mathworks&logoColor=white)
+![Simulink](https://img.shields.io/badge/Simulink-Simscape%20Multibody-E16737)
+![Embedded Coder](https://img.shields.io/badge/Embedded%20Coder-PiL-8A2BE2)
+![Arduino](https://img.shields.io/badge/Arduino-UNO%20R3-00979D?logo=arduino&logoColor=white)
+![Blender](https://img.shields.io/badge/Blender-render-F5792A?logo=blender&logoColor=white)
+
+<img src="DOCS/AVANCES/AVANCE%204/figuras/marlup_15g_colab.jpg" alt="MARLUP sobre oleaje al atardecer" width="100%">
+
+*Laboratorio de Control · Instituto Tecnológico de Costa Rica · Grupo 5*
+*Aarón Salas Alvarado · Mónica Solís Murillo · Eduardo Valle Arriola*
+
+</div>
+
+---
+
+## En una imagen
+
+Un flotador hexagonal de 3 m se mueve con el oleaje; tres pistones hidráulicos, guiados por la IMU de la
+base y la cinemática inversa, mantienen horizontal la mesa donde va la lanzadera.
+
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="DOCS/README/simulacion_nivelacion.gif" alt="Simulación en Simscape Multibody: la base se mueve y la mesa se mantiene nivelada" width="100%"><br>
+<sub><b>Simscape Multibody:</b> la base sigue al oleaje, la mesa no.</sub>
+</td>
+<td width="50%" align="center">
+
+| Indicador | Sin compensar | **MARLUP** |
+|---|---|---|
+| Pico de pitch | 2.88° | **0.35°** |
+| Pico de roll | 1.52° | **0.16°** |
+| Requisito | — | ≤ 1° con Hs = 2 m |
+| PiL ideal vs MiL | — | **idénticos** |
+
+<sub>Oleaje de Pierson–Moskowitz, Hs = 2 m, Tp = 10 s.<br>PI único: Kp = 27.5, Ki = 1, Ts = 10 ms.</sub>
+
+</td>
+</tr>
+</table>
+
+🎬 Video completo: [`simulacion_marlup.mp4`](DOCS/AVANCES/AVANCE%204/simulacion_marlup.mp4) ·
+presentación de la actividad 4: [`video_actividad_4_grupo_6.mp4`](DOCS/AVANCES/AVANCE%204/video_actividad_4_grupo_6.mp4)
+
+## Galería
+
+Renders fotorrealistas en Blender (Cycles) con las 54 piezas reales del CAD, en la pose que ordena la
+cinemática inversa para el estado de mar simulado. Los de arriba a la izquierda son el caso extremo: base
+inclinada 15° en pitch y 8° en roll (Hs = 15.5 m), con la mesa nivelada. Detalle y scripts en
+[`RENDER/`](RENDER/README.md).
+
+<table>
+<tr>
+<td width="50%"><img src="RENDER/marlup_15g_cam1.png" alt="MARLUP con la base inclinada 15 grados, vista tres cuartos"></td>
+<td width="50%"><img src="DOCS/AVANCES/AVANCE%204/figuras/marlup_colab.jpg" alt="MARLUP de frente al atardecer"></td>
+</tr>
+<tr>
+<td><img src="RENDER/marlup_15g_cam2.png" alt="MARLUP con la base inclinada 15 grados"></td>
+<td><img src="RENDER/marlup_cam3.png" alt="Vista cenital de MARLUP"></td>
+</tr>
+<tr>
+<td><img src="RENDER/marlup_cam2.png" alt="MARLUP en mar calmo, vista frontal"></td>
+<td><img src="RENDER/marlup_15g_cam4.png" alt="MARLUP sobre la cresta de una ola, plano general"></td>
+</tr>
+</table>
+
+## Cómo funciona
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="DOCS/PRESENTACION_PIL/imagenes/marlup_render.jpg" alt="Ensamble CAD de la plataforma" height="260"><br><sub>Ensamble CAD: mesa, 3 actuadores y base en Y</sub></td>
+<td width="50%" align="center"><img src="CAD/kinematic%20model.png" alt="Modelo cinemático" height="260"><br><sub>Cinemática inversa: longitud de cada pierna L<sub>i</sub> = ‖p<sub>i</sub> − b<sub>i</sub>‖</sub></td>
+</tr>
+</table>
+
+**Arquitectura de control (prealimentación pura).** La IMU mide la inclinación de la base; la
+cinemática inversa calcula la longitud que necesita cada pistón para dejar la mesa horizontal, y tres
+lazos PI de posición mueven las válvulas proporcionales.
+
+<img src="DOCS/AVANCES/AVANCE%203/figuras/fig3_cascada_marlup.png" alt="Diagrama de bloques de la arquitectura de control" width="100%">
+
+<table>
+<tr>
+<td width="45%" align="center"><img src="DOCS/AVANCES/AVANCE%204/figuras/fig1_esquema_hidraulico.png" alt="Esquema hidráulico del actuador"><br><sub>Actuador: cilindro Rexroth CDH1 40/28 + válvula proporcional 4/3</sub></td>
+<td width="55%" align="center"><img src="DOCS/AVANCES/AVANCE%203/figuras/cinematica.png" alt="Marcos de referencia de la plataforma"><br><sub>Marcos de referencia y pose nominal</sub></td>
+</tr>
+</table>
+
+## Resultados
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="DOCS/AVANCES/AVANCE%203/figuras/pil_nivelacion.png" alt="Inclinación de la base y de la mesa"><br><sub>PiL de la plataforma completa (Avance 3): inclinación de la base (gris) y de la mesa (azul)</sub></td>
+<td width="50%" align="center"><img src="DOCS/PRESENTACION_PIL/imagenes/g1_mil_vs_pil.png" alt="MiL contra PiL"><br><sub>Un pistón: MiL, PiL con Embedded Coder y PiL con protocolo propio coinciden</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="DOCS/PRESENTACION_PIL/imagenes/demo_tablero.png" alt="Tablero de la demostración PiL en vivo"><br><sub>Tablero de la demostración en vivo: planta en Simulink, PI en el Arduino</sub></td>
+<td align="center"><img src="DOCS/AVANCES/AVANCE%204/figuras/arduino_pil.jpg" alt="Arduino UNO ejecutando el controlador" height="300"><br><sub>El Arduino UNO R3 ejecutando el controlador</sub></td>
+</tr>
+</table>
+
+---
 
 ## Estado actual (16 nov 2026)
 
