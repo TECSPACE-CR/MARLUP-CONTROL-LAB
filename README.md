@@ -5,9 +5,9 @@ hidráulicos. Curso Laboratorio de Control, Instituto Tecnológico de Costa Rica
 Aarón Salas Alvarado, Mónica Solís Murillo, Eduardo Valle Arriola.
 
 <p align="center">
-  <img src="RENDER/marlup_cam1.png" alt="Render de la plataforma flotante MARLUP con lanzadera" width="88%">
+  <img src="DOCS/AVANCES/AVANCE%204/figuras/marlup_colab.jpg" alt="Render al atardecer de la plataforma flotante MARLUP con lanzadera y cohete" width="88%">
   <br>
-  <em>Render del ensamble CAD de MARLUP sobre su base flotante hexagonal en el mar.</em>
+  <em>Render al atardecer del ensamble CAD de MARLUP sobre su base flotante hexagonal, con la lanzadera y el cohete instalados.</em>
 </p>
 
 ## Simulación en MuJoCo y Control por RL (IA)
