@@ -1,0 +1,155 @@
+<!-- MARLUP: plataforma de nivelación de 3 cilindros hidráulicos. Generado por generar_marlup.py
+     (junta = rps, base flotante, primitivas). No editar a mano. -->
+<mujoco model="marlup_rps">
+  <compiler angle="degree" autolimits="true" meshdir="."/>
+  <option timestep="0.001" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <size memory="20M"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720" azimuth="135" elevation="-15"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6"/>
+  </visual>
+
+  <asset>
+    <texture name="cielo" type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="256" height="256"/>
+    <material name="agua" rgba="0.08 0.32 0.5 0.92" specular="0.7" shininess="0.85"/>
+    <material name="acero" rgba="0.7 0.72 0.75 1" specular="0.6"/>
+    <material name="camisa" rgba="0.05 0.15 0.45 1" specular="0.4"/>
+    <material name="cromo" rgba="0.92 0.92 0.92 1" specular="1" shininess="1"/>
+    <material name="junta" rgba="0.08 0.08 0.09 1"/>
+    <material name="mesa" rgba="0.9 0.9 0.92 1"/>
+    <material name="plato" rgba="0.16 0.18 0.2 1" specular="0.5"/>
+    <material name="carga" rgba="0.8 0.2 0.2 0.3"/>
+    <material name="flotador" rgba="0.95 0.55 0.1 1"/>
+    <material name="tapa" rgba="0.58 0.6 0.63 1" specular="0.9" shininess="0.7" reflectance="0.25"/>
+    <mesh name="placa_mesa" vertex="0.199186 -0.15 0.04 0.205264 -0.149468 0.04 0.211157 -0.147889 0.04 0.216686 -0.145311 0.04 0.221683 -0.141812 0.04 0.225997 -0.137498 0.04 0.229497 -0.1325 0.04 0.232075 -0.126971 0.04 0.233654 -0.121078 0.04 0.234186 -0.115 0.04 0.233654 -0.108922 0.04 0.232075 -0.103029 0.04 0.229497 -0.0975 0.04 0.0303109 0.2475 0.04 0.0268116 0.252498 0.04 0.0224976 0.256812 0.04 0.0175 0.260311 0.04 0.0119707 0.262889 0.04 0.00607769 0.264468 0.04 1.62266e-17 0.265 0.04 -0.00607769 0.264468 0.04 -0.0119707 0.262889 0.04 -0.0175 0.260311 0.04 -0.0224976 0.256812 0.04 -0.0268116 0.252498 0.04 -0.0303109 0.2475 0.04 -0.229497 -0.0975 0.04 -0.232075 -0.103029 0.04 -0.233654 -0.108922 0.04 -0.234186 -0.115 0.04 -0.233654 -0.121078 0.04 -0.232075 -0.126971 0.04 -0.229497 -0.1325 0.04 -0.225997 -0.137498 0.04 -0.221683 -0.141812 0.04 -0.216686 -0.145311 0.04 -0.211157 -0.147889 0.04 -0.205264 -0.149468 0.04 -0.199186 -0.15 0.04 0.199186 -0.15 0.07 0.205264 -0.149468 0.07 0.211157 -0.147889 0.07 0.216686 -0.145311 0.07 0.221683 -0.141812 0.07 0.225997 -0.137498 0.07 0.229497 -0.1325 0.07 0.232075 -0.126971 0.07 0.233654 -0.121078 0.07 0.234186 -0.115 0.07 0.233654 -0.108922 0.07 0.232075 -0.103029 0.07 0.229497 -0.0975 0.07 0.0303109 0.2475 0.07 0.0268116 0.252498 0.07 0.0224976 0.256812 0.07 0.0175 0.260311 0.07 0.0119707 0.262889 0.07 0.00607769 0.264468 0.07 1.62266e-17 0.265 0.07 -0.00607769 0.264468 0.07 -0.0119707 0.262889 0.07 -0.0175 0.260311 0.07 -0.0224976 0.256812 0.07 -0.0268116 0.252498 0.07 -0.0303109 0.2475 0.07 -0.229497 -0.0975 0.07 -0.232075 -0.103029 0.07 -0.233654 -0.108922 0.07 -0.234186 -0.115 0.07 -0.233654 -0.121078 0.07 -0.232075 -0.126971 0.07 -0.229497 -0.1325 0.07 -0.225997 -0.137498 0.07 -0.221683 -0.141812 0.07 -0.216686 -0.145311 0.07 -0.211157 -0.147889 0.07 -0.205264 -0.149468 0.07 -0.199186 -0.15 0.07"/>
+    <mesh name="flotador" file="../../../../../CAD/Flotador MARLUP.STL" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="tapa_flotador" vertex="1.506 0 -0.0505 0.753 1.30423 -0.0505 -0.753 1.30423 -0.0505 -1.506 1.84432e-16 -0.0505 -0.753 -1.30423 -0.0505 0.753 -1.30423 -0.0505 1.506 0 0.0015 0.753 1.30423 0.0015 -0.753 1.30423 0.0015 -1.506 1.84432e-16 0.0015 -0.753 -1.30423 0.0015 0.753 -1.30423 0.0015"/>
+  </asset>
+
+  <default>
+    <geom contype="0" conaffinity="0" density="0"/>
+    <joint damping="5" armature="0.01"/>
+    <default class="cad"><geom type="mesh" density="7850"/></default>
+    <default class="acero"><geom material="acero"/></default>
+    <default class="camisa"><geom material="camisa"/></default>
+    <default class="cromo"><geom material="cromo"/></default>
+    <default class="junta"><geom material="junta"/></default>
+    <equality solref="0.004 1"/>
+  </default>
+
+  <worldbody>
+    <light pos="2 -2 5" dir="-0.4 0.4 -1" directional="true"/>
+    <!-- Agua profunda: fondo oscuro para que bajo la superficie no se vea el cielo -->
+    <geom name="fondo" type="plane" size="0 0 1" pos="0 0 -6" rgba="0.03 0.12 0.2 1"/>
+    <!-- Superficie del agua: lámina que simular_marlup.py mueve con el plano local de la ola -->
+    <body name="agua" mocap="true">
+      <geom name="agua" type="box" size="25 25 0.002" material="agua"/>
+    </body>
+
+    <!-- Flotador / bastidor (cuerpo libre): origen en la cara inferior del bastidor = cara superior del
+         flotador. Masa e inercia desde las mallas. El empuje (volumen desplazado bajo la ola) lo aplica
+         simular_marlup.py; este XML solo, sin ese script, se hunde. -->
+    <body name="base" pos="0 0 0.3">
+      <freejoint name="base"/>
+      <geom name="flotador" type="mesh" mesh="flotador" material="flotador" quat="0.707107 0.707107 0 0" mass="200"/>
+      <geom name="tapa_flotador" type="mesh" mesh="tapa_flotador" material="tapa"/>
+      <geom type="sphere" size="0.05" pos="0 0 0.05" mass="200" group="3"/>
+      <geom class="acero" type="cylinder" pos="0 0 0.05" size="0.12 0.05"/>
+      <geom class="acero" type="capsule" fromto="0 0 0.05 0.658872 -0.3804 0.05" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="0.658872 -0.3804 0.05 4.65856e-17 0.7608 0.05" size="0.05"/>
+      <geom class="acero" type="box" pos="0.658872 -0.3804 0.13" size="0.05 0.05 0.03"/>
+      <geom class="acero" type="capsule" fromto="0 0 0.05 4.65856e-17 0.7608 0.05" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="4.65856e-17 0.7608 0.05 -0.658872 -0.3804 0.05" size="0.05"/>
+      <geom class="acero" type="box" pos="4.65856e-17 0.7608 0.13" size="0.05 0.05 0.03"/>
+      <geom class="acero" type="capsule" fromto="0 0 0.05 -0.658872 -0.3804 0.05" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="-0.658872 -0.3804 0.05 0.658872 -0.3804 0.05" size="0.05"/>
+      <geom class="acero" type="box" pos="-0.658872 -0.3804 0.13" size="0.05 0.05 0.03"/>
+      <site name="imu" pos="0 0 0" size="0.02" rgba="1 0 0 1"/>
+      
+      <!-- Pata 1 -->
+      <body name="camisa1" pos="0.658872 -0.3804 0.16" quat="0.846843 -0.181267 -0.104654 0.488925">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u1_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <body name="vastago1">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x1" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p1" pos="0 0 1.50924" size="0.012"/>
+          
+        </body>
+      </body>
+      <!-- Pata 2 -->
+      <body name="camisa2" pos="4.65856e-17 0.7608 0.16" quat="2.9938e-17 -6.40823e-18 -0.209309 0.97785">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u2_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <body name="vastago2">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x2" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p2" pos="0 0 1.50924" size="0.012"/>
+          
+        </body>
+      </body>
+      <!-- Pata 3 -->
+      <body name="camisa3" pos="-0.658872 -0.3804 0.16" quat="0.846843 -0.181267 0.104654 -0.488925">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u3_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <body name="vastago3">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x3" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p3" pos="0 0 1.50924" size="0.012"/>
+          
+        </body>
+      </body>
+    </body>
+
+    <!-- Mesa móvil: origen en el centroide de los pivotes superiores -->
+    <body name="mesa" pos="0 0 1.837">
+      <freejoint name="mesa"/>
+      <inertial pos="0 0 0.15" mass="60" diaginertia="2.0 2.0 2.5"/>
+      <geom type="mesh" mesh="placa_mesa" material="mesa"/>
+      
+      <site name="mesa_imu" pos="0 0 0.07" size="0.02" rgba="0 1 0 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <connect name="rotula1" body1="vastago1" body2="mesa" anchor="0 0 1.50924"/>
+    <connect name="rotula2" body1="vastago2" body2="mesa" anchor="0 0 1.50924"/>
+    <connect name="rotula3" body1="vastago3" body2="mesa" anchor="0 0 1.50924"/>
+  </equality>
+
+  <actuator>
+    
+    <!-- Válvulas 4WREE: u en [-1, 1] -> el cilindro busca la velocidad u*0.29 m/s,
+         con fuerza limitada por la presión de suministro (A_piston y A_anular x 160 bar) -->
+    <general name="valvula1" joint="x1" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula2" joint="x2" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula3" joint="x3" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+  </actuator>
+
+  <sensor>
+    <jointpos name="pos_x1" joint="x1"/>
+    <jointpos name="pos_x2" joint="x2"/>
+    <jointpos name="pos_x3" joint="x3"/>
+    <framequat name="quat_mesa" objtype="site" objname="mesa_imu"/>
+    <framequat name="quat_base" objtype="site" objname="imu"/>
+  </sensor>
+</mujoco>
