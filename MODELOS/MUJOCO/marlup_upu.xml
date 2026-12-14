@@ -12,8 +12,7 @@
 
   <asset>
     <texture name="cielo" type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="256" height="256"/>
-    <texture name="agua" type="2d" builtin="checker" rgb1="0.05 0.25 0.4" rgb2="0.06 0.3 0.45" width="512" height="512"/>
-    <material name="agua" texture="agua" texrepeat="12 12" rgba="1 1 1 0.75" reflectance="0.1"/>
+    <material name="agua" rgba="0.08 0.32 0.5 0.92" specular="0.7" shininess="0.85"/>
     <material name="acero" rgba="0.7 0.72 0.75 1" specular="0.6"/>
     <material name="camisa" rgba="0.05 0.15 0.45 1" specular="0.4"/>
     <material name="cromo" rgba="0.92 0.92 0.92 1" specular="1" shininess="1"/>
@@ -94,6 +93,8 @@
 
   <worldbody>
     <light pos="2 -2 5" dir="-0.4 0.4 -1" directional="true"/>
+    <!-- Agua profunda: fondo oscuro para que bajo la superficie no se vea el cielo -->
+    <geom name="fondo" type="plane" size="0 0 1" pos="0 0 -6" rgba="0.03 0.12 0.2 1"/>
     <!-- Superficie del agua: lámina que simular_marlup.py mueve con el plano local de la ola -->
     <body name="agua" mocap="true">
       <geom name="agua" type="box" size="25 25 0.002" material="agua"/>

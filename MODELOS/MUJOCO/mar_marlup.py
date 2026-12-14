@@ -78,6 +78,7 @@ class Hidrodinamica:
         self.vb = m.jnt_dofadr[m.joint("base").id]
         self.masa = float(m.body_subtreemass[0])
         self.V, self.cb, self.eta = 0.0, np.zeros(3), 0.0
+        self.mover_agua = True        # inclina la lámina con el plano local; False si se usa agua_marlup.Superficie
         self.equilibrio(d)
         self.rigideces(d)
 
@@ -154,8 +155,9 @@ class Hidrodinamica:
         tau = np.cross(cb - d.xipos[b], Fb) + np.array([-self.c_r * (w[0] - eyt), -self.c_p * (w[1] + ext),
                                                          -self.c_yaw * w[2] - self.k_yaw * psi])
         d.xfrc_applied[b, :3], d.xfrc_applied[b, 3:] = F, tau
-        d.mocap_pos[self.agua] = p0
-        d.mocap_quat[self.agua] = rot_z_a(n)
+        if self.mover_agua:
+            d.mocap_pos[self.agua] = p0
+            d.mocap_quat[self.agua] = rot_z_a(n)
         self.V, self.cb, self.eta = V, cb, eta
         return V, eta
 

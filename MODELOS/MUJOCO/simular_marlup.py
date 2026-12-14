@@ -25,6 +25,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
+import agua_marlup
 import generar_marlup as g
 import hidro_marlup
 import mar_marlup
@@ -114,7 +115,10 @@ def simular(a):
         G = g.geometria_cad(str(carpeta))
     flotante = a.base == "flotante"
     ruta_flot = g.archivo_flotador_por_defecto()
-    m = mujoco.MjModel.from_xml_string(g.generar(a.modelo, G, base=a.base, m_plato=None if a.plato_macizo else g.M_PLATO))   # en sincronía con el generador
+    xml = g.generar(a.modelo, G, base=a.base, m_plato=None if a.plato_macizo else g.M_PLATO)
+    if flotante:
+        xml = agua_marlup.insertar(xml)                           # superficie del mar visible (solo visual)
+    m = mujoco.MjModel.from_xml_string(xml)   # en sincronía con el generador
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     hid = None
@@ -123,6 +127,8 @@ def simular(a):
         ola_mar = mar_marlup.Oleaje(a.hs, a.tp, a.dir)
         hid = mar_marlup.Hidrodinamica(m, d, flot, ola_mar)
         print("  flotador:", hid.resumen())
+        hid.mover_agua = False
+    sup = agua_marlup.Superficie(m, ola_mar, exagerar=a.exagerar_olas) if flotante else None
     base_id = m.body("base").id
     ik_f = ik_marlup if a.ik == "marlup" else ik_rps
 
@@ -150,7 +156,7 @@ def simular(a):
         n_cuadro, fps = video_marlup.intervalo(m.opt.timestep, a.fps)
         titulo = (f"MARLUP · MuJoCo · 3-{a.modelo.upper()} · base {a.base}"
                   + (f" · Hs {a.hs:g} m, Tp {a.tp:g} s" if flotante else ""))
-        grab = video_marlup.Grabadora(m, a.video, fps, titulo, g.F_EXT, g.STROKE)
+        grab = video_marlup.Grabadora(m, a.video, fps, titulo, g.F_EXT, g.STROKE, superficie=sup)
 
     for k in range(round(a.t / m.opt.timestep)):
         t = d.time
@@ -188,13 +194,16 @@ def simular(a):
             grab.cuadro(d, {"t": d.time, "eta": r[19], "base": r[1:3], "mesa": r[3:5], "x": r[5:8],
                             "u": r[11:14], "F": r[14:17]})
         if k == k_foto:
-            guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png")
+            guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png", sup)
         mujoco.mj_step(m, d)
 
         if visor is not None:
             if not visor.is_running():
                 break
             if k % 16 == 0:
+                if sup is not None:
+                    sup.actualizar(d)
+                    visor.update_mesh(sup.mid)
                 visor.sync()
                 atraso = d.time - (time.perf_counter() - t_real)
                 if atraso > 0:
@@ -208,14 +217,18 @@ def simular(a):
     return np.array(log), hid
 
 
-def guardar_vista(m, d, ruta):
+def guardar_vista(m, d, ruta, sup=None):
     """Captura offscreen de la escena actual (1280 x 720)."""
     from PIL import Image
 
     cam = mujoco.MjvCamera()
     cam.lookat[:] = d.xpos[m.body("base").id] + (0, 0, 0.5)    # sigue a la base (flota y deriva)
     cam.distance, cam.azimuth, cam.elevation = 5.0, 135, -12
+    if sup is not None:
+        sup.actualizar(d)
     with mujoco.Renderer(m, 720, 1280) as r:
+        if sup is not None:
+            sup.subir(r._mjr_context)
         r.update_scene(d, cam)
         Image.fromarray(r.render()).save(ruta)
     print(f"  vista 3D (t = {d.time:.2f} s): {ruta}")
@@ -294,6 +307,8 @@ def main():
     ap.add_argument("--t", type=float, default=40.0, help="duración [s]")
     ap.add_argument("--base", choices=("flotante", "impuesta"), default="flotante")
     ap.add_argument("--plato-macizo", action="store_true", help="plato de aluminio macizo de 176 kg (vuelca)")
+    ap.add_argument("--exagerar-olas", type=float, default=1.0, metavar="K",
+                    help="exagera la altura de la ola dibujada (solo visual; el flotador sigue la ola real)")
     ap.add_argument("--hs", type=float, default=2.0, help="altura significativa de ola [m] (base flotante)")
     ap.add_argument("--tp", type=float, default=8.0, help="periodo de pico [s] (base flotante)")
     ap.add_argument("--dir", type=float, default=45.0, help="dirección media de la ola [°] (base flotante)")

@@ -29,7 +29,7 @@ def _fuente(tam, negrita=False):
 
 
 class Grabadora:
-    def __init__(self, m, ruta, fps, titulo, f_max, carrera):
+    def __init__(self, m, ruta, fps, titulo, f_max, carrera, superficie=None):
         self.m, self.ruta, self.titulo = m, ruta, titulo
         self.f_max, self.carrera = f_max, carrera
         self.r = mujoco.Renderer(m, ALTO, ANCHO)
@@ -41,10 +41,14 @@ class Grabadora:
         self.max_mesa = 0.0
         self.f, self.fb, self.fs = _fuente(20), _fuente(22, True), _fuente(15)
         self.n = 0
+        self.sup = superficie             # agua_marlup.Superficie (oleaje visible) o None
 
     def cuadro(self, d, s):
         """s: dict con t, eta, base (roll, pitch) [rad], mesa (roll, pitch) [rad], x, u, F (3,)."""
         self.cam.lookat[:] = d.xpos[self.base] + (0, 0, 0.15)
+        if self.sup is not None:
+            self.sup.actualizar(d)
+            self.sup.subir(self.r._mjr_context)
         self.r.update_scene(d, self.cam)
         img = Image.fromarray(self.r.render()).convert("RGBA")
         capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
