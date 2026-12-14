@@ -1,0 +1,7 @@
+Hs_entrada=15.49
+Tp=12.0
+t=18.10
+Hs_real=8.636
+pitch_deg=-14.996
+roll_deg=-8.009
+heave_m=0.747

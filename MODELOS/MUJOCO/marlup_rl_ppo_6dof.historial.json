@@ -1,0 +1,56 @@
+[
+  {
+    "pasos": 24000,
+    "tiempo_s": 55.7,
+    "imp_max_deg": 1.558,
+    "hs1_max_deg": 2.294,
+    "hs2_max_deg": 5.046,
+    "hs2_rms_deg": 1.75,
+    "puntaje": 8.587
+  },
+  {
+    "pasos": 48000,
+    "tiempo_s": 110.6,
+    "imp_max_deg": 1.025,
+    "hs1_max_deg": 1.487,
+    "hs2_max_deg": 4.075,
+    "hs2_rms_deg": 1.588,
+    "puntaje": 6.7443
+  },
+  {
+    "pasos": 72000,
+    "tiempo_s": 167.4,
+    "imp_max_deg": 1.126,
+    "hs1_max_deg": 1.784,
+    "hs2_max_deg": 3.957,
+    "hs2_rms_deg": 1.479,
+    "puntaje": 6.7892
+  },
+  {
+    "pasos": 96000,
+    "tiempo_s": 225.0,
+    "imp_max_deg": 1.222,
+    "hs1_max_deg": 1.54,
+    "hs2_max_deg": 4.047,
+    "hs2_rms_deg": 1.657,
+    "puntaje": 7.0594
+  },
+  {
+    "pasos": 120000,
+    "tiempo_s": 282.0,
+    "imp_max_deg": 0.939,
+    "hs1_max_deg": 1.738,
+    "hs2_max_deg": 4.377,
+    "hs2_rms_deg": 1.549,
+    "puntaje": 6.9317
+  },
+  {
+    "pasos": 144000,
+    "tiempo_s": 335.8,
+    "imp_max_deg": 1.119,
+    "hs1_max_deg": 1.689,
+    "hs2_max_deg": 4.105,
+    "hs2_rms_deg": 1.535,
+    "puntaje": 6.8992
+  }
+]
