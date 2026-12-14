@@ -88,7 +88,9 @@ def resolver_curvas(modo):
 LAMINA = '<geom name="agua" type="box" size="25 25 0.002" material="agua"/>'
 
 # --- Cielo de atardecer -------------------------------------------------------------------------------
-SOL_AZ, SOL_EL = 135.0, 3.0       # dirección del sol [°]: detrás de la plataforma vista desde la cámara del video
+# dirección del sol [°]: 55° a un lado del eje de las cámaras (azimut 135°, fovy 45° en 16:9 = ±36° en
+# horizontal), así el disco queda fuera de plano y solo entra su resplandor por el borde derecho
+SOL_AZ, SOL_EL = 190.0, 3.0
 # elevación [°] -> color: noche arriba, violeta, rosa y naranja hacia el horizonte
 PARADAS = ((-90, "#0b1d3a"), (-2, "#1a2f55"), (0, "#ffb36b"), (3, "#ff9256"), (9, "#ec6f6a"),
            (18, "#b4588a"), (32, "#6a4a92"), (55, "#2b3570"), (90, "#121a3c"))
