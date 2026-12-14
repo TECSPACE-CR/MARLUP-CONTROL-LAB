@@ -1,0 +1,161 @@
+<!-- MARLUP: plataforma de nivelación de 3 cilindros hidráulicos. Generado por generar_marlup.py
+     (junta = cad). No editar a mano: cambiar el generador y volver a correrlo. -->
+<mujoco model="marlup_cad">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.001" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <size memory="10M"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720" azimuth="135" elevation="-15"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6"/>
+  </visual>
+
+  <asset>
+    <texture name="cielo" type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="256" height="256"/>
+    <texture name="agua" type="2d" builtin="checker" rgb1="0.05 0.25 0.4" rgb2="0.06 0.3 0.45" width="512" height="512"/>
+    <material name="agua" texture="agua" texrepeat="20 20" reflectance="0.15"/>
+    <material name="acero" rgba="0.7 0.72 0.75 1" specular="0.6"/>
+    <material name="camisa" rgba="0.05 0.15 0.45 1" specular="0.4"/>
+    <material name="cromo" rgba="0.92 0.92 0.92 1" specular="1" shininess="1"/>
+    <material name="junta" rgba="0.08 0.08 0.08 1"/>
+    <material name="mesa" rgba="0.9 0.9 0.92 1"/>
+    <material name="flotador" rgba="0.95 0.55 0.1 1"/>
+    <mesh name="placa_mesa" vertex="0.199186 -0.15 0.04 0.205264 -0.149468 0.04 0.211157 -0.147889 0.04 0.216686 -0.145311 0.04 0.221683 -0.141812 0.04 0.225997 -0.137498 0.04 0.229497 -0.1325 0.04 0.232075 -0.126971 0.04 0.233654 -0.121078 0.04 0.234186 -0.115 0.04 0.233654 -0.108922 0.04 0.232075 -0.103029 0.04 0.229497 -0.0975 0.04 0.0303109 0.2475 0.04 0.0268116 0.252498 0.04 0.0224976 0.256812 0.04 0.0175 0.260311 0.04 0.0119707 0.262889 0.04 0.00607769 0.264468 0.04 1.62266e-17 0.265 0.04 -0.00607769 0.264468 0.04 -0.0119707 0.262889 0.04 -0.0175 0.260311 0.04 -0.0224976 0.256812 0.04 -0.0268116 0.252498 0.04 -0.0303109 0.2475 0.04 -0.229497 -0.0975 0.04 -0.232075 -0.103029 0.04 -0.233654 -0.108922 0.04 -0.234186 -0.115 0.04 -0.233654 -0.121078 0.04 -0.232075 -0.126971 0.04 -0.229497 -0.1325 0.04 -0.225997 -0.137498 0.04 -0.221683 -0.141812 0.04 -0.216686 -0.145311 0.04 -0.211157 -0.147889 0.04 -0.205264 -0.149468 0.04 -0.199186 -0.15 0.04 0.199186 -0.15 0.07 0.205264 -0.149468 0.07 0.211157 -0.147889 0.07 0.216686 -0.145311 0.07 0.221683 -0.141812 0.07 0.225997 -0.137498 0.07 0.229497 -0.1325 0.07 0.232075 -0.126971 0.07 0.233654 -0.121078 0.07 0.234186 -0.115 0.07 0.233654 -0.108922 0.07 0.232075 -0.103029 0.07 0.229497 -0.0975 0.07 0.0303109 0.2475 0.07 0.0268116 0.252498 0.07 0.0224976 0.256812 0.07 0.0175 0.260311 0.07 0.0119707 0.262889 0.07 0.00607769 0.264468 0.07 1.62266e-17 0.265 0.07 -0.00607769 0.264468 0.07 -0.0119707 0.262889 0.07 -0.0175 0.260311 0.07 -0.0224976 0.256812 0.07 -0.0268116 0.252498 0.07 -0.0303109 0.2475 0.07 -0.229497 -0.0975 0.07 -0.232075 -0.103029 0.07 -0.233654 -0.108922 0.07 -0.234186 -0.115 0.07 -0.233654 -0.121078 0.07 -0.232075 -0.126971 0.07 -0.229497 -0.1325 0.07 -0.225997 -0.137498 0.07 -0.221683 -0.141812 0.07 -0.216686 -0.145311 0.07 -0.211157 -0.147889 0.07 -0.205264 -0.149468 0.07 -0.199186 -0.15 0.07"/>
+  </asset>
+
+  <default>
+    <geom contype="0" conaffinity="0" density="0"/>
+    <joint damping="5" armature="0.01"/>
+    <default class="acero"><geom material="acero"/></default>
+    <default class="camisa"><geom material="camisa"/></default>
+    <default class="cromo"><geom material="cromo"/></default>
+    <default class="junta"><geom material="junta"/></default>
+    <equality solref="0.004 1"/>
+  </default>
+
+  <worldbody>
+    <light pos="2 -2 5" dir="-0.4 0.4 -1" directional="true"/>
+    <geom name="mar" type="plane" size="0 0 0.05" pos="0 0 -0.35" material="agua"/>
+
+    <!-- Flotador / bastidor: origen en el plano de los anclajes inferiores b_i -->
+    <body name="base" pos="0 0 0.16" gravcomp="1">
+      <inertial pos="0 0 -0.2" mass="2000" diaginertia="600 600 1000"/>
+      <joint name="heave" type="slide" axis="0 0 1" damping="0" armature="0"/>
+      <joint name="pitch" type="hinge" axis="0 1 0" damping="0" armature="0"/>
+      <joint name="roll" type="hinge" axis="1 0 0" damping="0" armature="0"/>
+      <geom type="cylinder" pos="0 0 -0.31" size="1.0 0.15" material="flotador"/>
+      <geom class="acero" type="cylinder" pos="0 0 -0.11" size="0.12 0.05"/>
+      <geom class="acero" type="capsule" fromto="0 0 -0.11 0.658872 -0.3804 -0.11" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="0.658872 -0.3804 -0.11 4.65856e-17 0.7608 -0.11" size="0.05"/>
+      <geom class="acero" type="box" pos="0.658872 -0.3804 -0.03" size="0.05 0.05 0.03"/>
+      <geom class="acero" type="capsule" fromto="0 0 -0.11 4.65856e-17 0.7608 -0.11" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="4.65856e-17 0.7608 -0.11 -0.658872 -0.3804 -0.11" size="0.05"/>
+      <geom class="acero" type="box" pos="4.65856e-17 0.7608 -0.03" size="0.05 0.05 0.03"/>
+      <geom class="acero" type="capsule" fromto="0 0 -0.11 -0.658872 -0.3804 -0.11" size="0.05"/>
+      <geom class="acero" type="capsule" fromto="-0.658872 -0.3804 -0.11 0.658872 -0.3804 -0.11" size="0.05"/>
+      <geom class="acero" type="box" pos="-0.658872 -0.3804 -0.03" size="0.05 0.05 0.03"/>
+      <site name="imu" pos="0 0 0" size="0.02" rgba="1 0 0 1"/>
+      
+      <!-- Pata 1 (phi = -30°) -->
+      <body name="camisa1" pos="0.658872 -0.3804 0" quat="0.846843 -0.181267 -0.104654 0.488925">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u1_t" type="hinge" axis="1 0 0" range="-40 40"/>
+          <joint name="u1_n" type="hinge" axis="0 1 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="junta" type="cylinder" fromto="-0.04 0 0 0.04 0 0" size="0.008"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <geom class="acero" type="cylinder" fromto="0.0425 0 0.06 0.0425 0 0.12" size="0.01"/>
+        <body name="vastago1">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x1" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="0 0 1.45924 0 0 1.50924" size="0.02"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p1" pos="0 0 1.50924" size="0.012"/>
+        </body>
+      </body>
+      <!-- Pata 2 (phi = 90°) -->
+      <body name="camisa2" pos="4.65856e-17 0.7608 0" quat="0 0 -0.209309 0.97785">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u2_t" type="hinge" axis="1 0 0" range="-40 40"/>
+          <joint name="u2_n" type="hinge" axis="0 1 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="junta" type="cylinder" fromto="-0.04 0 0 0.04 0 0" size="0.008"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <geom class="acero" type="cylinder" fromto="0.0425 0 0.06 0.0425 0 0.12" size="0.01"/>
+        <body name="vastago2">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x2" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="0 0 1.45924 0 0 1.50924" size="0.02"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p2" pos="0 0 1.50924" size="0.012"/>
+        </body>
+      </body>
+      <!-- Pata 3 (phi = 210°) -->
+      <body name="camisa3" pos="-0.658872 -0.3804 0" quat="0.846843 -0.181267 0.104654 -0.488925">
+        <inertial pos="0 0 0.4" mass="8" diaginertia="0.43 0.43 0.005"/>
+        <joint name="u3_t" type="hinge" axis="1 0 0" range="-40 40"/>
+          <joint name="u3_n" type="hinge" axis="0 1 0" range="-40 40"/>
+        <geom class="junta" type="box" size="0.035 0.035 0.035"/>
+        <geom class="junta" type="cylinder" fromto="-0.04 0 0 0.04 0 0" size="0.008"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0 0 0 0.05" size="0.0375"/>
+        <geom class="camisa" type="cylinder" fromto="0 0 0.05 0 0 0.75" size="0.0325"/>
+        <geom class="acero" type="cylinder" fromto="0 0 0.75 0 0 0.8" size="0.0375"/>
+        <geom class="acero" type="cylinder" fromto="0.0425 0 0.06 0.0425 0 0.12" size="0.01"/>
+        <body name="vastago3">
+          <inertial pos="0 0 1.15924" mass="2" diaginertia="0.05 0.05 0.0002"/>
+          <joint name="x3" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cromo" type="cylinder" fromto="0 0 0.77924 0 0 1.48424" size="0.014"/>
+          <geom class="junta" type="cylinder" fromto="0 0 1.45924 0 0 1.50924" size="0.02"/>
+          <geom class="junta" type="cylinder" fromto="-0.03 0 1.50924 0.03 0 1.50924" size="0.009"/>
+          <site name="p3" pos="0 0 1.50924" size="0.012"/>
+        </body>
+      </body>
+    </body>
+
+    <!-- Mesa móvil: origen en el plano de los anclajes superiores p_i -->
+    <body name="mesa" pos="0 0 1.537">
+      <freejoint name="mesa"/>
+      <inertial pos="0 0 0.15" mass="60" diaginertia="2.0 2.0 2.5"/>
+      <geom type="mesh" mesh="placa_mesa" material="mesa"/>
+      <geom class="acero" type="box" pos="0.123842 -0.0715 0.02" size="0.0175 0.0175 0.02"/>
+      <geom class="acero" type="box" pos="8.75622e-18 0.143 0.02" size="0.0175 0.0175 0.02"/>
+      <geom class="acero" type="box" pos="-0.123842 -0.0715 0.02" size="0.0175 0.0175 0.02"/>
+      <site name="mesa_imu" pos="0 0 0.07" size="0.02" rgba="0 1 0 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <connect name="pasador1a" body1="vastago1" body2="mesa" anchor="-0.03 0 1.50924"/>
+    <connect name="pasador1b" body1="vastago1" body2="mesa" anchor="0.03 0 1.50924"/>
+    <connect name="pasador2a" body1="vastago2" body2="mesa" anchor="-0.03 0 1.50924"/>
+    <connect name="pasador2b" body1="vastago2" body2="mesa" anchor="0.03 0 1.50924"/>
+    <connect name="pasador3a" body1="vastago3" body2="mesa" anchor="-0.03 0 1.50924"/>
+    <connect name="pasador3b" body1="vastago3" body2="mesa" anchor="0.03 0 1.50924"/>
+  </equality>
+
+  <actuator>
+    <!-- Oleaje: servos muy rígidos sobre las juntas de la base (ctrl = consigna) -->
+    <position name="ola_heave" joint="heave" kp="5e6" kv="2e5" ctrlrange="-2 2"/>
+    <position name="ola_pitch" joint="pitch" kp="5e6" kv="2e5" ctrlrange="-0.6 0.6"/>
+    <position name="ola_roll" joint="roll" kp="5e6" kv="2e5" ctrlrange="-0.6 0.6"/>
+    <!-- Válvulas 4WREE: u en [-1, 1] -> el cilindro busca la velocidad u*0.29 m/s,
+         con fuerza limitada por la presión de suministro (A_piston y A_anular x 160 bar) -->
+    <general name="valvula1" joint="x1" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula2" joint="x2" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula3" joint="x3" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+  </actuator>
+
+  <sensor>
+    <jointpos name="pos_x1" joint="x1"/>
+    <jointpos name="pos_x2" joint="x2"/>
+    <jointpos name="pos_x3" joint="x3"/>
+    <framequat name="quat_mesa" objtype="site" objname="mesa_imu"/>
+    <framequat name="quat_base" objtype="site" objname="imu"/>
+  </sensor>
+</mujoco>
