@@ -1,4 +1,4 @@
 line-length = 130
 
 [lint.isort]
-known-first-party = ["agua_marlup", "cad_marlup", "generar_marlup", "hidro_marlup", "mar_marlup", "simular_marlup", "video_marlup"]
+known-first-party = ["agua_marlup", "cad_marlup", "comparar_video_marlup", "entorno_marlup", "entrenar_rl_marlup", "generar_marlup", "hidro_marlup", "mar_marlup", "rastro_marlup", "simular_marlup", "video_marlup"]

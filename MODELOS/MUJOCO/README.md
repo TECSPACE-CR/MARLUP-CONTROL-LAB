@@ -18,6 +18,9 @@ python simular_marlup.py --video --sin-rastro         # sin la línea roja de la
 python simular_marlup.py --base impuesta       # roll/pitch/heave impuestos a la base (sin hidrodinámica)
 python simular_marlup.py --modelo cad|upu      # otras topologías de juntas
 python simular_marlup.py --plato-macizo        # plato de aluminio macizo de 176 kg (vuelca)
+python simular_marlup.py --control rl --ver    # controlador RL (PPO, Stable-Baselines3) en visor 3D en vivo
+python simular_marlup.py --control rl --video  # graba video_marlup_rps_rl.mp4 con telemetría HUD
+python entrenar_rl_marlup.py                   # entrena y evalúa el agente RL desde cero en CPU (~9 min)
 python generar_marlup.py --junta rps --meshdir ../../RENDER/cad    # regenera marlup_rps.xml
 ```
 
@@ -30,7 +33,11 @@ python generar_marlup.py --junta rps --meshdir ../../RENDER/cad    # regenera ma
 | `agua_marlup.py` | Superficie del mar visible: malla de 64×64 con sombreado suave en una ventana de 160 m que sigue a la base. Se inyecta al simular y es solo visual; ~20 ms por cuadro. La alternativa más cara, hfield, se comparó en `hoja_opciones_olas.png`. |
 | `rastro_marlup.py` | Rastro rojo de la trayectoria de la base (líneas de la GPU cada 0.05 s) en el video, la captura y el visor. Con la cámara fija (por defecto) se ve cómo deriva y orbita con la ola: con Hs 2 m recorre ~1.5 m en x, ~1.1 m en y y ~1.7 m en heave. |
 | `video_marlup.py` | Grabación MP4: vista que sigue a la base, panel con ángulos, carrera, fuerza y mando de cada cilindro, e historia de 12 s de roll y pitch. |
-| `simular_marlup.py` | Lazo completo: IMU de la base → IK → PI de 10 ms (Kp = 20, Ki = 1) → válvulas → cilindros. Imprime métricas y guarda `sim_marlup_*.png`. |
+| `simular_marlup.py` | Lazo completo: IMU de la base → IK o agente RL (`--control rl`) → PI de 10 ms (Kp = 20, Ki = 1) → válvulas → cilindros. Imprime métricas y guarda `sim_marlup_*.png`. |
+| `entorno_marlup.py` | Wrapper Gymnasium (`MarlupEnv` / `Marlup-v0`) compatible con Stable-Baselines3: estado 6 GDL de la base → 3 distancias lineales de pistón en metros, acelerado ~250× con `FlotadorLUT`. |
+| `entrenar_rl_marlup.py` | Entrenamiento eficiente en CPU (PPO/SAC/TD3 con `NormalizadorFisico` integrado en PyTorch e invarianza $SE(2)$) y evaluación comparativa contra `ik_rps` + PI sobre la malla exacta. |
+| `comparar_video_marlup.py` | Video MP4 (`1280×1088`) en pantalla dividida vertical: **arriba** Controlador Clásico (`IK + 3 PI`) vs **abajo** Modelo de IA (`RL · PPO`), sincronizados en la misma ola con osciloscopio en vivo. |
+| `marlup_rl_ppo.zip` | Agente RL entrenado (PPO, MLP `[128, 128]` SiLU, 36.9k parámetros en el Actor): observa los 6 GDL dinámicos (`12D`) y comanda las 3 elongaciones (`[0.12, 0.34] m`). Cumple **≤ 1°** incluso en base flotante con Hs = 2 m. |
 | `marlup_rps.xml` | 3-RPS con base flotante (modelo por defecto). También hay `marlup_cad.xml`, `marlup_upu.xml`, `marlup_rps_impuesta.xml` y `marlup_rps_simple.xml` (primitivas). |
 
 Los XML con base flotante necesitan `simular_marlup.py`: el empuje lo aplica Python en cada paso. Abiertos solos
@@ -69,14 +76,14 @@ nominal: mesa horizontal y centrada, x = 0.23 m en las tres patas.
 - **Equilibrio:** calado 0.50 m (francobordo 0.39 m), V = 0.713 m³, área de flotación 1.46 m², **GM = +0.12 m**,
   T_heave = 1.4 s, **T_roll = 5.0 s**.
 
-## Resultados (40 s, 3-RPS, IK exacta)
+## Resultados (40 s, 3-RPS: IK exacta vs RL PPO)
 
-| Escenario | Base máx (roll / pitch) | Mesa máx (roll / pitch) |
-|---|---|---|
-| Base impuesta ±5° | 5.0° / 4.8° | **0.87° / 0.69°**: cumple 1° |
-| Flotante, Hs 1 m, Tp 8 s | 6.4° / 6.6° | 1.5° / 1.6° |
-| Flotante, Hs 2 m, Tp 8 s | 14.1° / 15.3° | 3.7° / 3.8° |
-| Flotante con plato macizo (176 kg) | **vuelca**: GM = −0.20 m | — |
+| Escenario | Base máx (roll / pitch) | Mesa máx — IK + PI | Mesa máx — RL (`6dof`, 6D) | Mesa máx — **RL (`6dof_dinamico`, 12D)** |
+|---|---|---|---|---|
+| Base impuesta ±5° | 5.0° / 4.8° | 0.89° (RMS 0.42°) | 1.29° (RMS 0.51°) | **0.28° (RMS 0.11°)** |
+| Flotante, Hs 1 m, Tp 8 s | 6.4° / 6.6° | 1.63° (RMS 0.66°) | 1.69° (RMS 0.66°) | **0.40° (RMS 0.13°)** |
+| Flotante, Hs 2 m, Tp 8 s | 14.1° / 15.3° | 3.89° (RMS 1.51°) | 4.20° (RMS 1.61°) | **0.92° (RMS 0.30°): cumple ≤ 1°** |
+| Flotante con plato macizo (176 kg) | **vuelca**: GM = −0.20 m | — | — | — |
 
 **Hallazgos:**
 1. **Estabilidad:** con el plato macizo del Simscape, el GM es negativo para cualquier masa razonable del flotador
