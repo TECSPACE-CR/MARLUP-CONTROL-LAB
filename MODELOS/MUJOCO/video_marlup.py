@@ -1,7 +1,7 @@
 """
 Graba la simulación de MARLUP en MP4 con un panel de estado superpuesto.
 
-Cada cuadro: vista 3D que sigue a la base + panel (tiempo, ola, ángulos de base y mesa, carrera, fuerza y
+Cada cuadro: vista 3D (fija o siguiendo a la base, con el rastro rojo de su trayectoria) + panel (tiempo, ola, ángulos de base y mesa, carrera, fuerza y
 mando de cada cilindro) + franja inferior con la historia de los últimos 12 s de roll y pitch.
 Lo usa simular_marlup.py con --video.
 """
@@ -31,12 +31,16 @@ def _fuente(tam, negrita=False):
 
 
 class Grabadora:
-    def __init__(self, m, ruta, fps, titulo, f_max, carrera, superficie=None):
+    def __init__(self, m, ruta, fps, titulo, f_max, carrera, superficie=None, fija=None, rastro=None,
+                 distancia=5.6):
+        """fija: punto (3,) al que mira la cámara sin moverse; None la hace seguir a la base.
+        rastro: rastro_marlup.Rastro que se dibuja en cada cuadro, o None."""
         self.m, self.ruta, self.titulo = m, ruta, titulo
         self.f_max, self.carrera = f_max, carrera
         self.r = mujoco.Renderer(m, ALTO, ANCHO)
         self.cam = mujoco.MjvCamera()
-        self.cam.distance, self.cam.azimuth, self.cam.elevation = 5.6, 135, -9
+        self.cam.distance, self.cam.azimuth, self.cam.elevation = distancia, 135, -9
+        self.fija, self.rastro = (None if fija is None else np.asarray(fija, float)), rastro
         self.base = m.body("base").id
         self.w = imageio.get_writer(str(ruta), fps=fps, codec="libx264", quality=8, macro_block_size=8)
         self.hist = deque()
@@ -47,13 +51,15 @@ class Grabadora:
 
     def cuadro(self, d, s):
         """s: dict con t, eta, base (roll, pitch) [rad], mesa (roll, pitch) [rad], x, u, F (3,)."""
-        self.cam.lookat[:] = d.xpos[self.base] + (0, 0, 0.15)
+        self.cam.lookat[:] = self.fija if self.fija is not None else d.xpos[self.base] + (0, 0, 0.15)
         if self.sup is not None:
             self.sup.actualizar(d)
             self.sup.subir(self.r._mjr_context)
         self.r.update_scene(d, self.cam)
         if self.sup is not None:
             self.sup.dibujar_lineas(self.r.scene)
+        if self.rastro is not None:
+            self.rastro.dibujar(self.r.scene)
         img = Image.fromarray(self.r.render()).convert("RGBA")
         capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
         g = ImageDraw.Draw(capa)

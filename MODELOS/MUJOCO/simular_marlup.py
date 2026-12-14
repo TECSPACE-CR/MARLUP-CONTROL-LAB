@@ -29,6 +29,7 @@ import agua_marlup
 import generar_marlup as g
 import hidro_marlup
 import mar_marlup
+import rastro_marlup
 import video_marlup
 
 AQUI = Path(__file__).resolve().parent
@@ -136,6 +137,9 @@ def simular(a):
     sup = (agua_marlup.Superficie(m, ola_mar, exagerar=a.exagerar_olas, estilo=a.estilo_mar, curvas=curvas)
            if flotante else None)
     base_id = m.body("base").id
+    # cámara fija: mira al punto de partida de la base (ya en equilibrio) para que se note cómo se desplaza
+    fija = d.xpos[base_id] + (0, 0, 0.15) if a.camara == "fija" else None
+    rastro = rastro_marlup.Rastro(m) if a.rastro else None
     ik_f = ik_marlup if a.ik == "marlup" else ik_rps
 
     def ik(alpha, theta):
@@ -162,7 +166,8 @@ def simular(a):
         n_cuadro, fps = video_marlup.intervalo(m.opt.timestep, a.fps)
         titulo = (f"MARLUP · MuJoCo · 3-{a.modelo.upper()} · base {a.base}"
                   + (f" · Hs {a.hs:g} m, Tp {a.tp:g} s" if flotante else ""))
-        grab = video_marlup.Grabadora(m, a.video, fps, titulo, g.F_EXT, g.STROKE, superficie=sup)
+        grab = video_marlup.Grabadora(m, a.video, fps, titulo, g.F_EXT, g.STROKE, superficie=sup, fija=fija,
+                                      rastro=rastro, distancia=a.distancia)
 
     for k in range(round(a.t / m.opt.timestep)):
         t = d.time
@@ -193,14 +198,16 @@ def simular(a):
             viol = np.abs(d.efc_pos[:d.nefc][eq]).max() if eq.any() else 0.0     # apertura de los lazos [m]
             log.append([t, alpha, theta, rm, pm, *x, *x_ref, *u,
                         *d.actuator_force[[act[f"valvula{i}"] for i in (1, 2, 3)]], viol,
-                        d.xpos[base_id][2], eta, V_sum])
+                        d.xpos[base_id][2], eta, V_sum, d.xpos[base_id][0], d.xpos[base_id][1]])
+        if rastro is not None:
+            rastro.registrar(d)
 
         if grab is not None and k % n_cuadro == 0 and d.time >= a.desde and log:
             r = log[-1]
             grab.cuadro(d, {"t": d.time, "eta": r[19], "base": r[1:3], "mesa": r[3:5], "x": r[5:8],
                             "u": r[11:14], "F": r[14:17]})
         if k == k_foto:
-            guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png", sup)
+            guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png", sup, fija, rastro, a.distancia)
         mujoco.mj_step(m, d)
 
         if visor is not None:
@@ -210,6 +217,10 @@ def simular(a):
                 if sup is not None:
                     sup.actualizar(d)
                     sup.subir_visor(visor)
+                if rastro is not None:
+                    if sup is None or sup.curvas != "lineas":     # si no, subir_visor ya vació user_scn
+                        visor.user_scn.ngeom = 0
+                    rastro.dibujar(visor.user_scn)
                 visor.sync()
                 atraso = d.time - (time.perf_counter() - t_real)
                 if atraso > 0:
@@ -223,13 +234,13 @@ def simular(a):
     return np.array(log), hid
 
 
-def guardar_vista(m, d, ruta, sup=None):
-    """Captura offscreen de la escena actual (1280 x 720)."""
+def guardar_vista(m, d, ruta, sup=None, fija=None, rastro=None, distancia=5.0):
+    """Captura offscreen de la escena actual (1280 x 720): cámara fija en `fija` o siguiendo a la base."""
     from PIL import Image
 
     cam = mujoco.MjvCamera()
-    cam.lookat[:] = d.xpos[m.body("base").id] + (0, 0, 0.5)    # sigue a la base (flota y deriva)
-    cam.distance, cam.azimuth, cam.elevation = 5.0, 135, -12
+    cam.lookat[:] = fija if fija is not None else d.xpos[m.body("base").id] + (0, 0, 0.5)
+    cam.distance, cam.azimuth, cam.elevation = distancia, 135, -12
     if sup is not None:
         sup.actualizar(d)
     with mujoco.Renderer(m, 720, 1280) as r:
@@ -238,6 +249,8 @@ def guardar_vista(m, d, ruta, sup=None):
         r.update_scene(d, cam)
         if sup is not None:
             sup.dibujar_lineas(r.scene)
+        if rastro is not None:
+            rastro.dibujar(r.scene)
         Image.fromarray(r.render()).save(ruta)
     print(f"  vista 3D (t = {d.time:.2f} s): {ruta}")
     if hasattr(os, "startfile"):
@@ -256,6 +269,8 @@ def reporte(L, a):
               f"dirección {a.dir}°, {a.t:g} s")
         print(f"  base  heave {L[est, 18].min():+.3f} .. {L[est, 18].max():+.3f} m | η {L[est, 19].min():+.2f} .. "
               f"{L[est, 19].max():+.2f} m | V sumergido {L[est, 20].min():.3f} .. {L[est, 20].max():.3f} m³")
+        print(f"  base  x {L[:, 21].min():+.2f} .. {L[:, 21].max():+.2f} m, y {L[:, 22].min():+.2f} .. "
+              f"{L[:, 22].max():+.2f} m (desplazamiento horizontal desde el punto de partida)")
     else:
         print(f"modelo = {a.modelo}, IK = {a.ik}, base impuesta: roll {a.roll}°, pitch {a.pitch}°, "
               f"heave {a.heave} m, {a.t:g} s")
@@ -330,6 +345,12 @@ def main():
     ap.add_argument("--roll", type=float, default=5.0, help="amplitud de roll de la base [°] (base impuesta)")
     ap.add_argument("--pitch", type=float, default=5.0, help="amplitud de pitch de la base [°]")
     ap.add_argument("--heave", type=float, default=0.3, help="amplitud de heave [m]")
+    ap.add_argument("--camara", choices=("fija", "sigue"), default="fija",
+                    help="video y captura: cámara fija en el punto de partida (se ve el desplazamiento) o que sigue "
+                         "a la base")
+    ap.add_argument("--distancia", type=float, default=7.0, help="distancia de la cámara del video y la captura [m]")
+    ap.add_argument("--sin-rastro", dest="rastro", action="store_false",
+                    help="no dibujar el rastro rojo de la trayectoria de la base")
     ap.add_argument("--ver", action="store_true", help="visor 3D en tiempo real")
     ap.add_argument("--video", nargs="?", const="", metavar="MP4",
                     help="graba la simulación en MP4 (por defecto video_marlup_<modelo>.mp4)")

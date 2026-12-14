@@ -13,6 +13,8 @@ python simular_marlup.py --hs 1 --tp 6 --dir 0 # otro estado de mar
 python simular_marlup.py --captura 20          # guarda una vista 3D en t = 20 s
 python simular_marlup.py --video                # graba video_marlup_rps.mp4 con panel de estado (~2 min)
 python simular_marlup.py --video --exagerar-olas 3   # olas dibujadas x3 (solo visual: el flotador sigue la real)
+python simular_marlup.py --video --camara sigue       # cámara que sigue a la base (por defecto queda fija)
+python simular_marlup.py --video --sin-rastro         # sin la línea roja de la trayectoria de la base
 python simular_marlup.py --base impuesta       # roll/pitch/heave impuestos a la base (sin hidrodinámica)
 python simular_marlup.py --modelo cad|upu      # otras topologías de juntas
 python simular_marlup.py --plato-macizo        # plato de aluminio macizo de 176 kg (vuelca)
@@ -26,6 +28,7 @@ python generar_marlup.py --junta rps --meshdir ../../RENDER/cad    # regenera ma
 | `hidro_marlup.py` | Volumen desplazado y centro de carena: recorta la malla real del flotador contra el plano del agua. |
 | `mar_marlup.py` | Oleaje irregular, empuje, amortiguamiento, amarre, equilibrio inicial y GM. |
 | `agua_marlup.py` | Superficie del mar visible: malla de 64×64 con sombreado suave en una ventana de 160 m que sigue a la base. Se inyecta al simular y es solo visual; ~20 ms por cuadro. La alternativa más cara, hfield, se comparó en `hoja_opciones_olas.png`. |
+| `rastro_marlup.py` | Rastro rojo de la trayectoria de la base (líneas de la GPU cada 0.05 s) en el video, la captura y el visor. Con la cámara fija (por defecto) se ve cómo deriva y orbita con la ola: con Hs 2 m recorre ~1.5 m en x, ~1.1 m en y y ~1.7 m en heave. |
 | `video_marlup.py` | Grabación MP4: vista que sigue a la base, panel con ángulos, carrera, fuerza y mando de cada cilindro, e historia de 12 s de roll y pitch. |
 | `simular_marlup.py` | Lazo completo: IMU de la base → IK → PI de 10 ms (Kp = 20, Ki = 1) → válvulas → cilindros. Imprime métricas y guarda `sim_marlup_*.png`. |
 | `marlup_rps.xml` | 3-RPS con base flotante (modelo por defecto). También hay `marlup_cad.xml`, `marlup_upu.xml`, `marlup_rps_impuesta.xml` y `marlup_rps_simple.xml` (primitivas). |
