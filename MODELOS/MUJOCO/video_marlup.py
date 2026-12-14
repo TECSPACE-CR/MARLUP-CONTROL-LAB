@@ -13,6 +13,8 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import agua_marlup
+
 ANCHO, ALTO = 1280, 720
 FRANJA = 170                      # alto de la franja de historia
 VENTANA = 12.0                    # s de historia en la franja
@@ -50,6 +52,8 @@ class Grabadora:
             self.sup.actualizar(d)
             self.sup.subir(self.r._mjr_context)
         self.r.update_scene(d, self.cam)
+        if self.sup is not None:
+            self.sup.dibujar_lineas(self.r.scene)
         img = Image.fromarray(self.r.render()).convert("RGBA")
         capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
         g = ImageDraw.Draw(capa)
@@ -117,6 +121,21 @@ class Grabadora:
             g.text((xl + 28, y0 + 6), txt, font=self.fs, fill=gris)
             xl += 150
         g.text((ANCHO - 20 - g.textlength(self.titulo, font=self.fs), y0 + 6), self.titulo, font=self.fs, fill=gris)
+
+        if self.sup is not None and self.sup.lut is not None:         # barra de color del mar
+            xb, yb, wb = ANCHO - 380, y0 - 52, 340
+            g.rectangle((xb - 12, yb - 26, xb + wb + 12, yb + 26), fill=(10, 14, 24, 200))
+            lut = self.sup.lut
+            for i in range(wb):
+                g.line((xb + i, yb, xb + i, yb + 14), fill=tuple(int(c) for c in lut[i * 255 // (wb - 1)]) + (255,))
+            alt = self.sup.que == "altura"
+            leyenda = "altura de la ola" if alt else "pendiente de la ola"
+            if self.sup.curvas != "no":
+                leyenda += f" · curvas cada {agua_marlup.PASO_CURVAS:g} m"
+            g.text((xb, yb - 22), leyenda, font=self.fs, fill=gris)
+            g.text((xb, yb + 15), f"-{agua_marlup.ETA_MAX:g} m" if alt else "0°", font=self.fs, fill=gris)
+            fin = f"+{agua_marlup.ETA_MAX:g} m" if alt else f"{agua_marlup.PEND_MAX:g}°"
+            g.text((xb + wb - g.textlength(fin, font=self.fs), yb + 15), fin, font=self.fs, fill=gris)
 
         img = Image.alpha_composite(img, capa).convert("RGB")
         self.w.append_data(np.asarray(img))

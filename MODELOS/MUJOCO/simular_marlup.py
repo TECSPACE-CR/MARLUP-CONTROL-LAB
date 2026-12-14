@@ -117,7 +117,12 @@ def simular(a):
     ruta_flot = g.archivo_flotador_por_defecto()
     xml = g.generar(a.modelo, G, base=a.base, m_plato=None if a.plato_macizo else g.M_PLATO)
     if flotante:
-        xml = agua_marlup.insertar(xml)                           # superficie del mar visible (solo visual)
+        curvas, nombre_gpu = agua_marlup.resolver_curvas(a.curvas)
+        if nombre_gpu is not None:
+            print(f"  GPU: {nombre_gpu} -> curvas de nivel como {curvas}")
+        xml = agua_marlup.insertar(xml, estilo=a.estilo_mar, curvas=curvas)    # superficie del mar (solo visual)
+        if a.cielo == "atardecer":
+            xml = agua_marlup.poner_cielo(xml)
     m = mujoco.MjModel.from_xml_string(xml)   # en sincronía con el generador
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
@@ -128,7 +133,8 @@ def simular(a):
         hid = mar_marlup.Hidrodinamica(m, d, flot, ola_mar)
         print("  flotador:", hid.resumen())
         hid.mover_agua = False
-    sup = agua_marlup.Superficie(m, ola_mar, exagerar=a.exagerar_olas) if flotante else None
+    sup = (agua_marlup.Superficie(m, ola_mar, exagerar=a.exagerar_olas, estilo=a.estilo_mar, curvas=curvas)
+           if flotante else None)
     base_id = m.body("base").id
     ik_f = ik_marlup if a.ik == "marlup" else ik_rps
 
@@ -203,7 +209,7 @@ def simular(a):
             if k % 16 == 0:
                 if sup is not None:
                     sup.actualizar(d)
-                    visor.update_mesh(sup.mid)
+                    sup.subir_visor(visor)
                 visor.sync()
                 atraso = d.time - (time.perf_counter() - t_real)
                 if atraso > 0:
@@ -230,6 +236,8 @@ def guardar_vista(m, d, ruta, sup=None):
         if sup is not None:
             sup.subir(r._mjr_context)
         r.update_scene(d, cam)
+        if sup is not None:
+            sup.dibujar_lineas(r.scene)
         Image.fromarray(r.render()).save(ruta)
     print(f"  vista 3D (t = {d.time:.2f} s): {ruta}")
     if hasattr(os, "startfile"):
@@ -307,6 +315,13 @@ def main():
     ap.add_argument("--t", type=float, default=40.0, help="duración [s]")
     ap.add_argument("--base", choices=("flotante", "impuesta"), default="flotante")
     ap.add_argument("--plato-macizo", action="store_true", help="plato de aluminio macizo de 176 kg (vuelca)")
+    ap.add_argument("--estilo-mar", choices=tuple(agua_marlup.ESTILOS), default="pendiente",
+                    help="color del mar: deep (altura, celeste-blanco), bandas (altura, carta), "
+                         "pendiente (magma, 0-6°) o liso")
+    ap.add_argument("--cielo", choices=("atardecer", "dia"), default="atardecer", help="cielo de la escena")
+    ap.add_argument("--curvas", choices=agua_marlup.CURVAS, default="auto",
+                    help=f"curvas de nivel cada {agua_marlup.PASO_CURVAS:g} m: en la textura, como líneas 3D nítidas, "
+                         "o auto (líneas si hay GPU dedicada)")
     ap.add_argument("--exagerar-olas", type=float, default=1.0, metavar="K",
                     help="exagera la altura de la ola dibujada (solo visual; el flotador sigue la ola real)")
     ap.add_argument("--hs", type=float, default=2.0, help="altura significativa de ola [m] (base flotante)")
