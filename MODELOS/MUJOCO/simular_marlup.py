@@ -330,7 +330,7 @@ def main():
     ap.add_argument("--t", type=float, default=40.0, help="duración [s]")
     ap.add_argument("--base", choices=("flotante", "impuesta"), default="flotante")
     ap.add_argument("--plato-macizo", action="store_true", help="plato de aluminio macizo de 176 kg (vuelca)")
-    ap.add_argument("--estilo-mar", choices=tuple(agua_marlup.ESTILOS), default="pendiente",
+    ap.add_argument("--estilo-mar", choices=tuple(agua_marlup.ESTILOS), default="deep",
                     help="color del mar: deep (altura, celeste-blanco), bandas (altura, carta), "
                          "pendiente (magma, 0-6°) o liso")
     ap.add_argument("--cielo", choices=("atardecer", "dia"), default="atardecer", help="cielo de la escena")
