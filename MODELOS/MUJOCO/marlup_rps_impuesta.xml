@@ -1,0 +1,236 @@
+<!-- MARLUP: plataforma de nivelación de 3 cilindros hidráulicos. Generado por generar_marlup.py
+     (junta = rps, base impuesta, mallas del CAD). No editar a mano. -->
+<mujoco model="marlup_rps">
+  <compiler angle="degree" autolimits="true" meshdir="../../RENDER/cad"/>
+  <option timestep="0.001" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <size memory="20M"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720" azimuth="135" elevation="-15"/>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.6 0.6 0.6"/>
+  </visual>
+
+  <asset>
+    <texture name="cielo" type="skybox" builtin="gradient" rgb1="0.55 0.7 0.9" rgb2="0.1 0.15 0.25" width="256" height="256"/>
+    <texture name="agua" type="2d" builtin="checker" rgb1="0.05 0.25 0.4" rgb2="0.06 0.3 0.45" width="512" height="512"/>
+    <material name="agua" texture="agua" texrepeat="12 12" rgba="1 1 1 0.75" reflectance="0.1"/>
+    <material name="acero" rgba="0.7 0.72 0.75 1" specular="0.6"/>
+    <material name="camisa" rgba="0.05 0.15 0.45 1" specular="0.4"/>
+    <material name="cromo" rgba="0.92 0.92 0.92 1" specular="1" shininess="1"/>
+    <material name="junta" rgba="0.08 0.08 0.09 1"/>
+    <material name="mesa" rgba="0.9 0.9 0.92 1"/>
+    <material name="plato" rgba="0.16 0.18 0.2 1" specular="0.5"/>
+    <material name="carga" rgba="0.8 0.2 0.2 0.3"/>
+    <material name="flotador" rgba="0.95 0.55 0.1 1"/>
+    <material name="tapa" rgba="0.58 0.6 0.63 1" specular="0.9" shininess="0.7" reflectance="0.25"/>
+    <mesh name="BOLT_M27x2_1_Cuerpo1" file="marlup_ably_BOLT_M27x2_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="BOLT_M27x2_2_Cuerpo1" file="marlup_ably_BOLT_M27x2_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="BOLT_M27x2_3_Cuerpo1" file="marlup_ably_BOLT_M27x2_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="BOLT_M27x2_4_Cuerpo1" file="marlup_ably_BOLT_M27x2_4_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="BOLT_M27x2_5_Cuerpo1" file="marlup_ably_BOLT_M27x2_5_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="BOLT_M27x2_6_Cuerpo1" file="marlup_ably_BOLT_M27x2_6_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="Triangular_1_Cuerpo1" file="marlup_ably_Triangular_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="base_1_Cuerpo1" file="marlup_ably_base_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="bolt_M14_60_1_Cuerpo1" file="marlup_ably_bolt_M14_60_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo1" file="marlup_ably_connecting_pipe_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo2" file="marlup_ably_connecting_pipe_1_Cuerpo2.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo3" file="marlup_ably_connecting_pipe_1_Cuerpo3.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo4" file="marlup_ably_connecting_pipe_1_Cuerpo4.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo5" file="marlup_ably_connecting_pipe_1_Cuerpo5.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_1_Cuerpo6" file="marlup_ably_connecting_pipe_1_Cuerpo6.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo1" file="marlup_ably_connecting_pipe_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo2" file="marlup_ably_connecting_pipe_2_Cuerpo2.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo3" file="marlup_ably_connecting_pipe_2_Cuerpo3.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo4" file="marlup_ably_connecting_pipe_2_Cuerpo4.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo5" file="marlup_ably_connecting_pipe_2_Cuerpo5.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_2_Cuerpo6" file="marlup_ably_connecting_pipe_2_Cuerpo6.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo1" file="marlup_ably_connecting_pipe_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo2" file="marlup_ably_connecting_pipe_3_Cuerpo2.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo3" file="marlup_ably_connecting_pipe_3_Cuerpo3.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo4" file="marlup_ably_connecting_pipe_3_Cuerpo4.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo5" file="marlup_ably_connecting_pipe_3_Cuerpo5.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connecting_pipe_3_Cuerpo6" file="marlup_ably_connecting_pipe_3_Cuerpo6.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector1_1_Cuerpo1" file="marlup_ably_connector1_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector1_2_Cuerpo1" file="marlup_ably_connector1_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector1_3_Cuerpo1" file="marlup_ably_connector1_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector2_1_Cuerpo1" file="marlup_ably_connector2_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector2_2_Cuerpo1" file="marlup_ably_connector2_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="connector2_3_Cuerpo1" file="marlup_ably_connector2_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_1_Cuerpo1" file="marlup_ably_joint_block_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_2_Cuerpo1" file="marlup_ably_joint_block_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_3_Cuerpo1" file="marlup_ably_joint_block_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_4_Cuerpo1" file="marlup_ably_joint_block_4_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_5_Cuerpo1" file="marlup_ably_joint_block_5_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="joint_block_6_Cuerpo1" file="marlup_ably_joint_block_6_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="pipe1_1_Cuerpo1" file="marlup_ably_pipe1_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="pipe1_2_Cuerpo1" file="marlup_ably_pipe1_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="pipe1_3_Cuerpo1" file="marlup_ably_pipe1_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate2_1_Cuerpo1" file="marlup_ably_rotate2_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate2_2_Cuerpo1" file="marlup_ably_rotate2_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate2_3_Cuerpo1" file="marlup_ably_rotate2_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_1_Cuerpo1" file="marlup_ably_rotate_1_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_2_Cuerpo1" file="marlup_ably_rotate_2_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_3_Cuerpo1" file="marlup_ably_rotate_3_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_4_Cuerpo1" file="marlup_ably_rotate_4_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_5_Cuerpo1" file="marlup_ably_rotate_5_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_6_Cuerpo1" file="marlup_ably_rotate_6_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_7_Cuerpo1" file="marlup_ably_rotate_7_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_8_Cuerpo1" file="marlup_ably_rotate_8_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="rotate_9_Cuerpo1" file="marlup_ably_rotate_9_Cuerpo1.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="flotador" file="../../CAD/Flotador MARLUP.STL" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="tapa_flotador" vertex="1.506 0 -0.0505 0.753 1.30423 -0.0505 -0.753 1.30423 -0.0505 -1.506 1.84432e-16 -0.0505 -0.753 -1.30423 -0.0505 0.753 -1.30423 -0.0505 1.506 0 0.0015 0.753 1.30423 0.0015 -0.753 1.30423 0.0015 -1.506 1.84432e-16 0.0015 -0.753 -1.30423 0.0015 0.753 -1.30423 0.0015"/>
+  </asset>
+
+  <default>
+    <geom contype="0" conaffinity="0" density="0"/>
+    <joint damping="5" armature="0.01"/>
+    <default class="cad"><geom type="mesh" density="7850"/></default>
+    <default class="acero"><geom material="acero"/></default>
+    <default class="camisa"><geom material="camisa"/></default>
+    <default class="cromo"><geom material="cromo"/></default>
+    <default class="junta"><geom material="junta"/></default>
+    <equality solref="0.004 1"/>
+  </default>
+
+  <worldbody>
+    <light pos="2 -2 5" dir="-0.4 0.4 -1" directional="true"/>
+    <!-- Superficie del agua: lámina que simular_marlup.py mueve con el plano local de la ola -->
+    <body name="agua" mocap="true">
+      <geom name="agua" type="box" size="25 25 0.002" material="agua"/>
+    </body>
+
+    <!-- Flotador / bastidor con movimiento impuesto: origen en la cara inferior del bastidor -->
+    <body name="base" gravcomp="1">
+      <inertial pos="0 0 -0.2" mass="2000" diaginertia="600 600 1000"/>
+      <joint name="heave" type="slide" axis="0 0 1" damping="0" armature="0"/>
+      <joint name="pitch" type="hinge" axis="0 1 0" damping="0" armature="0"/>
+      <joint name="roll" type="hinge" axis="1 0 0" damping="0" armature="0"/>
+      <geom name="flotador" type="mesh" mesh="flotador" material="flotador" quat="0.707107 0.707107 0 0" density="0"/>
+      <geom name="tapa_flotador" type="mesh" mesh="tapa_flotador" material="tapa"/>
+      <geom class="cad" mesh="base_1_Cuerpo1" material="acero" pos="-0.0829301 -0.0445063 -0.0374687" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="bolt_M14_60_1_Cuerpo1" material="acero" pos="-0.0829301 -0.0445063 -0.0374687" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_1_Cuerpo1" material="junta" pos="-0.0829301 -0.0445063 -0.0374687" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_4_Cuerpo1" material="junta" pos="-0.0829301 -0.0445063 -0.0374687" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_7_Cuerpo1" material="junta" pos="-0.0829301 -0.0445063 -0.0374687" quat="0.707107 0.707107 0 0"/>
+      <site name="imu" pos="0 0 0" size="0.02" rgba="1 0 0 1"/>
+      
+      <!-- Pata 1 -->
+      <body name="camisa1" pos="0.658179 -0.38 0.28" quat="0.837248 -0.220733 -0.128204 0.483587">
+        
+        <joint name="u1_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="cad" mesh="BOLT_M27x2_1_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="BOLT_M27x2_2_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="BOLT_M27x2_3_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="BOLT_M27x2_4_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connector1_1_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connector2_1_Cuerpo1" material="acero" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="joint_block_1_Cuerpo1" material="junta" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="pipe1_1_Cuerpo1" material="camisa" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="rotate_2_Cuerpo1" material="junta" pos="-0.0883838 0.865903 0.0706065" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <body name="vastago1">
+          
+          <joint name="x1" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cad" mesh="BOLT_M27x2_5_Cuerpo1" material="acero" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="BOLT_M27x2_6_Cuerpo1" material="acero" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo1" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo2" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo3" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo4" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo5" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="connecting_pipe_1_Cuerpo6" material="cromo" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="joint_block_2_Cuerpo1" material="junta" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+        <geom class="cad" mesh="rotate2_1_Cuerpo1" material="junta" pos="-0.0883838 0.865903 -0.159143" quat="0.444068 0.754626 -0.28153 -0.392537"/>
+          <site name="p1" pos="0 0 1.225" size="0.012"/>
+          
+        </body>
+      </body>
+      <!-- Pata 2 -->
+      <body name="camisa2" pos="-2.77556e-17 0.76 0.28" quat="-0.000174604 0.000661358 -0.255262 0.966872">
+        
+        <joint name="u2_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="cad" mesh="connector1_3_Cuerpo1" material="acero" pos="0.0840194 0.864434 -0.0242773" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connector2_3_Cuerpo1" material="acero" pos="0.0840194 0.864434 -0.0242773" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="joint_block_5_Cuerpo1" material="junta" pos="0.0840194 0.864434 -0.0242773" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="pipe1_3_Cuerpo1" material="camisa" pos="0.0840194 0.864434 -0.0242773" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="rotate_8_Cuerpo1" material="junta" pos="0.0840194 0.864434 -0.0242773" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <body name="vastago2">
+          
+          <joint name="x2" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cad" mesh="connecting_pipe_3_Cuerpo1" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connecting_pipe_3_Cuerpo2" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connecting_pipe_3_Cuerpo3" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connecting_pipe_3_Cuerpo4" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connecting_pipe_3_Cuerpo5" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="connecting_pipe_3_Cuerpo6" material="cromo" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="joint_block_6_Cuerpo1" material="junta" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+        <geom class="cad" mesh="rotate2_3_Cuerpo1" material="junta" pos="0.0840194 0.864434 -0.17962" quat="-0.00508749 0.00885039 0.573269 0.819304"/>
+          <site name="p2" pos="0 0 1.225" size="0.012"/>
+          
+        </body>
+      </body>
+      <!-- Pata 3 -->
+      <body name="camisa3" pos="-0.658179 -0.38 0.28" quat="0.837423 -0.221394 0.127058 -0.483285">
+        
+        <joint name="u3_t" type="hinge" axis="1 0 0" range="-40 40"/>
+        <geom class="cad" mesh="connector1_2_Cuerpo1" material="acero" pos="0.000119385 0.73694 0.0342458" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connector2_2_Cuerpo1" material="acero" pos="0.000119385 0.73694 0.0342458" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="joint_block_3_Cuerpo1" material="junta" pos="0.000119385 0.73694 0.0342458" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="pipe1_2_Cuerpo1" material="camisa" pos="0.000119385 0.73694 0.0342458" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="rotate_5_Cuerpo1" material="junta" pos="0.000119385 0.73694 0.0342458" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <body name="vastago3">
+          
+          <joint name="x3" type="slide" axis="0 0 1" ref="0.23" range="0 0.45" damping="50" armature="2"/>
+          <geom class="cad" mesh="connecting_pipe_2_Cuerpo1" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connecting_pipe_2_Cuerpo2" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connecting_pipe_2_Cuerpo3" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connecting_pipe_2_Cuerpo4" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connecting_pipe_2_Cuerpo5" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="connecting_pipe_2_Cuerpo6" material="cromo" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="joint_block_4_Cuerpo1" material="junta" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+        <geom class="cad" mesh="rotate2_2_Cuerpo1" material="junta" pos="0.000119385 0.73694 -0.214643" quat="0.436086 0.757485 0.272009 0.402563"/>
+          <site name="p3" pos="0 0 1.225" size="0.012"/>
+          
+        </body>
+      </body>
+    </body>
+
+    <!-- Mesa móvil: origen en el centroide de los pivotes superiores -->
+    <body name="mesa" pos="0 0 1.34536">
+      <freejoint name="mesa"/>
+      
+      <geom class="cad" mesh="Triangular_1_Cuerpo1" material="acero" pos="-0.109324 -0.176317 -1.61399" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_3_Cuerpo1" material="junta" pos="-0.109324 -0.176317 -1.61399" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_6_Cuerpo1" material="junta" pos="-0.109324 -0.176317 -1.61399" quat="0.707107 0.707107 0 0"/>
+        <geom class="cad" mesh="rotate_9_Cuerpo1" material="junta" pos="-0.109324 -0.176317 -1.61399" quat="0.707107 0.707107 0 0"/>
+      <geom name="plato" type="cylinder" pos="0 0 0.15447" size="0.65 0.0245" material="plato" mass="35.8"/>
+      <geom name="lanzadera" type="box" pos="0 0 0.32897" size="0.5 0.25 0.15" mass="60" material="carga" group="3"/>
+      <site name="mesa_imu" pos="0 0 0.07" size="0.02" rgba="0 1 0 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <connect name="rotula1" body1="vastago1" body2="mesa" anchor="0 0 1.225"/>
+    <connect name="rotula2" body1="vastago2" body2="mesa" anchor="0 0 1.225"/>
+    <connect name="rotula3" body1="vastago3" body2="mesa" anchor="0 0 1.225"/>
+  </equality>
+
+  <actuator>
+    <!-- Oleaje: servos muy rígidos sobre las juntas de la base (ctrl = consigna) -->
+    <position name="ola_heave" joint="heave" kp="5e6" kv="2e5" ctrlrange="-2 2"/>
+    <position name="ola_pitch" joint="pitch" kp="5e6" kv="2e5" ctrlrange="-0.6 0.6"/>
+    <position name="ola_roll" joint="roll" kp="5e6" kv="2e5" ctrlrange="-0.6 0.6"/>
+    <!-- Válvulas 4WREE: u en [-1, 1] -> el cilindro busca la velocidad u*0.29 m/s,
+         con fuerza limitada por la presión de suministro (A_piston y A_anular x 160 bar) -->
+    <general name="valvula1" joint="x1" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula2" joint="x2" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+    <general name="valvula3" joint="x3" ctrlrange="-1 1" forcerange="-10254 20106" dyntype="filter" dynprm="0.005" gainprm="14500" biastype="affine" biasprm="0 0 -50000"/>
+  </actuator>
+
+  <sensor>
+    <jointpos name="pos_x1" joint="x1"/>
+    <jointpos name="pos_x2" joint="x2"/>
+    <jointpos name="pos_x3" joint="x3"/>
+    <framequat name="quat_mesa" objtype="site" objname="mesa_imu"/>
+    <framequat name="quat_base" objtype="site" objname="imu"/>
+  </sensor>
+</mujoco>

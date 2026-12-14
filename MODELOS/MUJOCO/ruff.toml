@@ -1,0 +1,4 @@
+line-length = 130
+
+[lint.isort]
+known-first-party = ["cad_marlup", "generar_marlup", "hidro_marlup", "mar_marlup", "simular_marlup"]

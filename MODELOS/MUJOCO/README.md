@@ -1,43 +1,84 @@
 # MARLUP en MuJoCo
 
-Modelo multicuerpo de la plataforma de nivelación (3 cilindros, base con oleaje) para MuJoCo ≥ 3.0
-(`pip install mujoco matplotlib`; probado con 3.3.3).
+Modelo multicuerpo de la plataforma de nivelación sobre su **base flotante**, con las mallas reales del CAD.
+Requiere MuJoCo ≥ 3.0, numpy, matplotlib y pillow (probado con MuJoCo 3.3.3).
+
+**Mallas necesarias (no están en git):** `RENDER/cad/*.stl` (54 piezas de `ably.SLDASM`, en `.gitignore`)
+y `CAD/Flotador MARLUP.STL`. Desde un worktree se buscan en el checkout principal. Sin ellas: `--sin-mallas`.
+
+```
+python simular_marlup.py                       # base flotante, oleaje Hs 2 m / Tp 8 s, 3-RPS, 40 s
+python simular_marlup.py --ver                 # con el visor 3D en tiempo real
+python simular_marlup.py --hs 1 --tp 6 --dir 0 # otro estado de mar
+python simular_marlup.py --captura 20          # guarda una vista 3D en t = 20 s
+python simular_marlup.py --base impuesta       # roll/pitch/heave impuestos a la base (sin hidrodinámica)
+python simular_marlup.py --modelo cad|upu      # otras topologías de juntas
+python simular_marlup.py --plato-macizo        # plato de aluminio macizo de 176 kg (vuelca)
+python generar_marlup.py --junta rps --meshdir ../../RENDER/cad    # regenera marlup_rps.xml
+```
 
 | Archivo | Qué es |
 |---|---|
-| `generar_marlup.py` | Genera los MJCF desde la geometría del CAD (R_B = 0.7608, R_T = 0.143, Z0 = 1.377 m, φ = −30/90/210°) y los parámetros de `MARLUP_hydr_params.m`. **Fuente de verdad:** los XML no se editan a mano. |
-| `marlup_rps.xml` | Mecanismo **3-RPS**: revoluta tangencial en la base, prismático y rótula bajo la mesa. Tiene roll, pitch y heave. Es el que se usa por defecto. |
-| `marlup_cad.xml` | Topología del ensamble CAD y del Simscape: cardán en la base y pasador tangencial bajo la mesa (dos `connect`). |
-| `simular_marlup.py` | Oleaje en la base → IK → PI discreto de 10 ms (Kp = 20, Ki = 1, ±1, anti-windup) → válvula → cilindro. Imprime métricas y guarda `sim_marlup_<modelo>.png`. |
+| `cad_marlup.py` | Lee los STL del CAD (numpy, sin Blender), agrupa las piezas como `RENDER/plataforma_cad.py`, mide pivotes y carrera, y lleva cada pieza a la pose nominal. |
+| `generar_marlup.py` | Genera el MJCF. **Fuente de verdad:** los `marlup_*.xml` no se editan a mano. |
+| `hidro_marlup.py` | Volumen desplazado y centro de carena: recorta la malla real del flotador contra el plano del agua. |
+| `mar_marlup.py` | Oleaje irregular, empuje, amortiguamiento, amarre, equilibrio inicial y GM. |
+| `simular_marlup.py` | Lazo completo: IMU de la base → IK → PI de 10 ms (Kp = 20, Ki = 1) → válvulas → cilindros. Imprime métricas y guarda `sim_marlup_*.png`. |
+| `marlup_rps.xml` | 3-RPS con base flotante (modelo por defecto). También hay `marlup_cad.xml`, `marlup_upu.xml`, `marlup_rps_impuesta.xml` y `marlup_rps_simple.xml` (primitivas). |
 
-```
-python simular_marlup.py                 # 3-RPS, IK exacta, 40 s
-python simular_marlup.py --ver           # con el visor 3D en tiempo real
-python simular_marlup.py --modelo cad    # topología del CAD
-python simular_marlup.py --ik marlup     # la marlup_ik del proyecto
-python simular_marlup.py --roll 8 --pitch 6 --heave 0.5 --t 60
-```
+Los XML con base flotante necesitan `simular_marlup.py`: el empuje lo aplica Python en cada paso. Abiertos solos
+en el visor de MuJoCo, se hunden.
 
-## Modelado
+## Geometría medida en las mallas
 
-- **Base (flotador):** juntas heave z → pitch y → roll x (R_b = Ry·Rx, igual que la `Unión 4DOF`). Servos de
-  posición muy rígidos le imponen el oleaje: suma de senos con periodos de 8/3.7 s en roll y 10.3/4.4 s en pitch.
-- **Cilindro + válvula (simplificado):** `u ∈ [−1, 1]` fija una velocidad objetivo `u·0.29 m/s`. Entre la válvula y el aceite
-  hay un filtro de 5 ms y una "rigidez de velocidad" kv = 5·10⁴ N/(m/s). La fuerza se limita a A·160 bar
-  (+20.1 kN al extender, −10.3 kN al retraer). No es el modelo hidráulico de Simscape: no tiene volúmenes ni presiones.
-- **Masas (supuestas):** mesa + lanzadera 60 kg (3 × `m_load`), camisa 8 kg, vástago 2 kg.
-- **IK exacta del 3-RPS (`ik_rps`):** pide la mesa horizontal en el mundo y resuelve los movimientos parásitos
-  (cx, cy, yaw) para que cada rótula quede en el plano de su revoluta.
+| | CAD (mallas) | `marlup_ik` |
+|---|---|---|
+| Pivotes inferiores | r = 0.760 m en −30/90/210°, 0.28 m sobre el fondo del bastidor | R_B = 0.7608 |
+| Pivotes superiores | r = 0.155 m (girados −0.6°) | R_T = 0.143 |
+| Largo entre crucetas con x = 0 | L_min = 0.995 m (las tres patas) | — |
+| Largo nominal (x = 0.23) | **1.225 m**, mesa a 1.345 m | L0 = 1.509 (x = 0.51 > carrera) |
 
-## Resultados (ola de ±5° en roll y pitch, heave de 0.3 m, 40 s)
+La pose exportada del CAD tiene las patas casi extendidas (x = 0.46 / 0.39 / 0.48 m). El modelo arranca en la pose
+nominal: mesa horizontal y centrada, x = 0.23 m en las tres patas.
 
-| Modelo | IK | Mesa máx (roll / pitch) | Comentario |
-|---|---|---|---|
-| 3-RPS | exacta | **0.84° / 0.66°** | Cumple 1°, con errores de pistón ≤ 2.3 mm y \|u\| ≤ 0.06 |
-| 3-RPS | `marlup_ik` | diverge | Sobrecompensa ~3× desde el primer segundo: gira la mesa alrededor del centro de la base |
-| CAD (cardán + pasador) | exacta | 4.1° / 4.0° | No nivela |
+**Masas** (MuJoCo, desde las mallas cerradas con acero de 7850 kg/m³):
+- camisa con su cardán: 44 kg; vástago y pistón: 17 kg; bastidor: 206 kg; ápice: 31 kg;
+- flotador: 200 kg, **supuesto**;
+- plato Ø1.3 m: 36 kg, **supuesto** (equivale a 10 mm de aluminio; macizo de 49 mm serían 176 kg);
+- lanzadera: 60 kg, **supuesto**;
+- total: 731 kg.
 
-**Hallazgo:** con la topología del CAD, el jacobiano de los lazos tiene rango 14 de 18 y deja **un solo GDL, heave**,
-aunque los tres pistones estén libres. Con un cardán abajo y un pasador tangencial arriba la mesa no puede inclinarse
-respecto de la base, y los cilindros solo la inclinan forzando las juntas. Esto concuerda con g = R_T/R_B ≈ 0.19 de la
-BITÁCORA. Una rótula (o un cardán) bajo la mesa en lugar del pasador lo convierte en un 3-RPS nivelable.
+## Base flotante
+
+- **Flotador:** `CAD/Flotador MARLUP.STL`, un hexágono de r = 1.5 m y 0.89 m de alto con pontones tubulares
+  y 1.48 m³ de volumen. Cuelga con su cara superior en el fondo de las vigas. La tapa superior (49 mm) se ve gris
+  metálica y el resto naranja.
+- **Empuje:** en cada paso de 10 ms se recorta la malla (agrupada a 1 cm: 16 556 triángulos, −1.3 % de volumen)
+  contra el plano local de la ola y se aplica ρ·g·V en el centro de carena.
+- **Oleaje:** Pierson-Moskowitz con 24 componentes, dispersión de ±30° alrededor de la dirección media y rampa
+  de 10 s. Como λ ≈ 100 m ≫ 3 m, bajo el flotador la superficie se toma como un plano.
+- **Supuestos:** amortiguamiento lineal con ζ = 0.15 en heave, roll y pitch, y amarre horizontal y en yaw con
+  T = 30 s. No modela masa añadida, radiación dependiente de la frecuencia ni corrientes.
+- **Equilibrio:** calado 0.50 m (francobordo 0.39 m), V = 0.713 m³, área de flotación 1.46 m², **GM = +0.12 m**,
+  T_heave = 1.4 s, **T_roll = 5.0 s**.
+
+## Resultados (40 s, 3-RPS, IK exacta)
+
+| Escenario | Base máx (roll / pitch) | Mesa máx (roll / pitch) |
+|---|---|---|
+| Base impuesta ±5° | 5.0° / 4.8° | **0.87° / 0.69°**: cumple 1° |
+| Flotante, Hs 1 m, Tp 8 s | 6.4° / 6.6° | 1.5° / 1.6° |
+| Flotante, Hs 2 m, Tp 8 s | 14.1° / 15.3° | 3.7° / 3.8° |
+| Flotante con plato macizo (176 kg) | **vuelca**: GM = −0.20 m | — |
+
+**Hallazgos:**
+1. **Estabilidad:** con el plato macizo del Simscape, el GM es negativo para cualquier masa razonable del flotador
+   y la plataforma vuelca. El plato tiene que ser liviano, o hay que lastrar el flotador.
+2. **Resonancia de roll:** T_roll = 5 s cae dentro del espectro de una ola de Tp = 8 s, así que con Hs = 2 m la base
+   escora ±15°, el triple de los ±5° supuestos hasta ahora. La mesa queda ~4 veces por debajo de la base, pero el
+   PI (ancho de banda de ~5.8 rad/s) no alcanza 1° con esos ángulos y velocidades: el error es por retardo, no por
+   saturación (|u| ≤ 0.26).
+3. **Topología de las juntas:** solo el 3-RPS nivela. Con cardán abajo y pasador arriba (`cad`, como el Simscape)
+   el mecanismo queda trabado con la geometría real (0 GDL). Con cardán arriba y abajo (`upu`, como sugieren las
+   crucetas de las mallas, con ejes supuestos) es traslacional y no inclina la mesa.
+4. **`marlup_ik`** (L0 = 1.509, giro alrededor del centro de la base) diverge en el 3-RPS: sobrecompensa ~3×.

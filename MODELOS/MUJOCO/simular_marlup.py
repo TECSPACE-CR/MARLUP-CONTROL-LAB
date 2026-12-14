@@ -6,9 +6,11 @@ en el mundo) -> x_ref de cada cilindro -> PI discreto a 10 ms (Kp = 20, Ki = 1, 
 anti-windup por clamping) -> válvula -> cilindro.
 
 Uso:
-    python simular_marlup.py                     # 3-RPS, 40 s, gráfico PNG
+    python simular_marlup.py                     # 3-RPS con las mallas de RENDER/cad, 40 s, gráfico PNG
     python simular_marlup.py --ver               # además abre el visor 3D de MuJoCo en tiempo real
-    python simular_marlup.py --modelo cad        # topología del CAD (cardán + pasador): no inclina
+    python simular_marlup.py --modelo cad        # cardán + pasador (Simscape): no inclina
+    python simular_marlup.py --modelo upu        # cardán arriba y abajo (crucetas de las mallas)
+    python simular_marlup.py --sin-mallas        # primitivas y geometría de marlup_ik
     python simular_marlup.py --ik marlup         # la marlup_ik del proyecto en vez de la exacta
     python simular_marlup.py --roll 8 --pitch 6 --heave 0.5 --t 60
 """
@@ -24,6 +26,8 @@ import mujoco.viewer
 import numpy as np
 
 import generar_marlup as g
+import hidro_marlup
+import mar_marlup
 
 AQUI = Path(__file__).resolve().parent
 TS = 0.01            # periodo del PI [s]
@@ -45,42 +49,44 @@ def rz(a):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
-PATAS = [g.marco_pata(i) for i in range(3)]
-B = [p[0] for p in PATAS]                                    # anclajes inferiores (marco base)
-P_LOC = [p[1] - np.array([0, 0, g.Z0]) for p in PATAS]      # anclajes superiores (marco mesa)
-T = [p[2][:, 0] for p in PATAS]                              # eje tangencial de cada pata
+def ik_marlup(G, alpha, theta):
+    """marlup_ik del proyecto, con sus constantes: la mesa gira R_b^T alrededor del centro de la base.
 
-
-def ik_marlup(alpha, theta):
-    """marlup_ik del proyecto: la mesa gira R_b^T alrededor del centro de la base, a altura Z0."""
+    Devuelve x_ref = l - L0 + x0, tal como la corre el controlador (no usa la geometría medida en el CAD).
+    """
     R = (ry(theta) @ rx(alpha)).T
-    return np.array([np.linalg.norm(R @ (P_LOC[i] + [0, 0, g.Z0]) - B[i]) for i in range(3)]) - g.L0 + g.X0
+    ang = np.radians(g.PHI_DEG)
+    b = np.column_stack([g.R_BASE * np.cos(ang), g.R_BASE * np.sin(ang), np.zeros(3)])
+    p = np.column_stack([g.R_TOP * np.cos(ang), g.R_TOP * np.sin(ang), np.full(3, g.Z0)])
+    return np.linalg.norm(p @ R.T - b, axis=1) - g.L0 + g.X0
 
 
-def ik_rps(alpha, theta, z=g.Z0):
-    """IK exacta del 3-RPS con la mesa horizontal en el mundo (R_mesa = Rz(psi)).
+def ik_rps(G, alpha, theta):
+    """IK exacta del 3-RPS con la geometría del modelo y la mesa horizontal en el mundo (R_mesa = Rz(psi)).
 
-    En el marco de la base, R_rel = R_b^T Rz(psi) y el centro c = (cx, cy, z). Cada rótula p_i debe quedar
-    en el plano de su revoluta (perpendicular a t_i, que pasa por el origen): t_i · (c + R_rel p_i) = 0.
-    Se resuelven (cx, cy, psi) por Newton y se devuelven las elongaciones x_i.
+    En el marco de la base, R_rel = R_b^T Rz(psi) y el centro c = (cx, cy, z_mesa). Cada rótula p_i debe
+    quedar en el plano de su revoluta (perpendicular a t_i, por b_i): t_i · (c + R_rel p_i - b_i) = 0.
+    Se resuelven (cx, cy, psi) por Newton y se devuelven las elongaciones x_i = l_i - l_min_i.
     """
     Rb_t = (ry(theta) @ rx(alpha)).T
-    q = np.zeros(3)
+    T = [G.marco(i)[:, 0] for i in range(3)]
+
+    def pose(q):
+        return Rb_t @ rz(q[2]), np.array([q[0], q[1], G.z_mesa])
 
     def res(q):
-        R = Rb_t @ rz(q[2])
-        c = np.array([q[0], q[1], z])
-        return np.array([T[i] @ (c + R @ P_LOC[i]) for i in range(3)])
+        R, c = pose(q)
+        return np.array([T[i] @ (c + R @ G.p_mesa[i] - G.b[i]) for i in range(3)])
 
+    q = np.zeros(3)
     for _ in range(20):
         r = res(q)
         if np.abs(r).max() < 1e-12:
             break
         J = np.column_stack([(res(q + h) - r) / 1e-7 for h in np.eye(3) * 1e-7])
         q -= np.linalg.solve(J, r)
-    R = Rb_t @ rz(q[2])
-    c = np.array([q[0], q[1], z])
-    return np.array([np.linalg.norm(c + R @ P_LOC[i] - B[i]) for i in range(3)]) - g.L0 + g.X0
+    R, c = pose(q)
+    return np.linalg.norm(c + G.p_mesa @ R.T - G.b, axis=1) - G.l_min
 
 
 def angulos(R):
@@ -98,16 +104,34 @@ def ola(t, a):
 
 
 def simular(a):
-    xml = AQUI / f"marlup_{a.modelo}.xml"
-    xml.write_text(g.generar(a.modelo), encoding="utf-8")       # siempre en sincronía con el generador
-    m = mujoco.MjModel.from_xml_path(str(xml))
+    if a.sin_mallas:
+        G = g.geometria_parametrica()
+    else:
+        carpeta = a.cad or g.carpeta_cad_por_defecto()
+        if carpeta is None:
+            raise SystemExit("no encontré RENDER/cad/*.stl: usa --cad <carpeta> o --sin-mallas")
+        G = g.geometria_cad(str(carpeta))
+    flotante = a.base == "flotante"
+    ruta_flot = g.archivo_flotador_por_defecto()
+    m = mujoco.MjModel.from_xml_string(g.generar(a.modelo, G, base=a.base, m_plato=None if a.plato_macizo else g.M_PLATO))   # en sincronía con el generador
     d = mujoco.MjData(m)
-    ik = ik_marlup if a.ik == "marlup" else ik_rps
+    mujoco.mj_forward(m, d)
+    hid = None
+    if flotante:
+        flot = hidro_marlup.Flotador(str(ruta_flot), paso=0.01)
+        ola_mar = mar_marlup.Oleaje(a.hs, a.tp, a.dir)
+        hid = mar_marlup.Hidrodinamica(m, d, flot, ola_mar)
+        print("  flotador:", hid.resumen())
+    base_id = m.body("base").id
+    ik_f = ik_marlup if a.ik == "marlup" else ik_rps
+
+    def ik(alpha, theta):
+        return ik_f(G, alpha, theta)
 
     act = {n: mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, n)
            for n in ("ola_heave", "ola_pitch", "ola_roll", "valvula1", "valvula2", "valvula3")}
     qadr = {n: m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]
-            for n in ("heave", "pitch", "roll", "x1", "x2", "x3")}
+            for n in (("x1", "x2", "x3") if flotante else ("heave", "pitch", "roll", "x1", "x2", "x3"))}
     mesa = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "mesa")
 
     n_pi = round(TS / m.opt.timestep)
@@ -119,14 +143,21 @@ def simular(a):
     if a.ver:
         visor = mujoco.viewer.launch_passive(m, d)
     t_real = time.perf_counter()
+    k_foto = round(a.captura / m.opt.timestep) if a.captura is not None else -1
 
     for k in range(round(a.t / m.opt.timestep)):
         t = d.time
-        r_b, p_b, h_b = ola(t, a)
-        d.ctrl[act["ola_roll"]], d.ctrl[act["ola_pitch"]], d.ctrl[act["ola_heave"]] = r_b, p_b, h_b
+        if not flotante:
+            r_b, p_b, h_b = ola(t, a)
+            d.ctrl[act["ola_roll"]], d.ctrl[act["ola_pitch"]], d.ctrl[act["ola_heave"]] = r_b, p_b, h_b
 
-        if k % n_pi == 0:                                          # PI muestreado a 10 ms
-            alpha, theta = d.qpos[qadr["roll"]], d.qpos[qadr["pitch"]]   # IMU de la base
+        if k % n_pi == 0:                                          # PI (y fuerzas del mar) a 10 ms
+            if flotante:
+                V_sum, eta = hid.aplicar(d)
+                alpha, theta = angulos(d.xmat[base_id].reshape(3, 3))      # IMU de la base
+            else:
+                V_sum, eta = 0.0, 0.0
+                alpha, theta = d.qpos[qadr["roll"]], d.qpos[qadr["pitch"]]
             x_ref = ik(alpha, theta)
             x = np.array([d.qpos[qadr[f"x{i}"]] for i in (1, 2, 3)])
             e = x_ref - x
@@ -142,8 +173,11 @@ def simular(a):
             eq = d.efc_type[:d.nefc] == mujoco.mjtConstraint.mjCNSTR_EQUALITY
             viol = np.abs(d.efc_pos[:d.nefc][eq]).max() if eq.any() else 0.0     # apertura de los lazos [m]
             log.append([t, alpha, theta, rm, pm, *x, *x_ref, *u,
-                        *d.actuator_force[[act[f"valvula{i}"] for i in (1, 2, 3)]], viol])
+                        *d.actuator_force[[act[f"valvula{i}"] for i in (1, 2, 3)]], viol,
+                        d.xpos[base_id][2], eta, V_sum])
 
+        if k == k_foto:
+            guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png")
         mujoco.mj_step(m, d)
 
         if visor is not None:
@@ -157,14 +191,37 @@ def simular(a):
 
     if visor is not None:
         visor.close()
-    return np.array(log), m
+    return np.array(log), hid
+
+
+def guardar_vista(m, d, ruta):
+    """Captura offscreen de la escena actual (1280 x 720)."""
+    from PIL import Image
+
+    cam = mujoco.MjvCamera()
+    cam.lookat[:] = d.xpos[m.body("base").id] + (0, 0, 0.5)    # sigue a la base (flota y deriva)
+    cam.distance, cam.azimuth, cam.elevation = 5.0, 135, -12
+    with mujoco.Renderer(m, 720, 1280) as r:
+        r.update_scene(d, cam)
+        Image.fromarray(r.render()).save(ruta)
+    print(f"  vista 3D (t = {d.time:.2f} s): {ruta}")
+    if hasattr(os, "startfile"):
+        os.startfile(ruta)
 
 
 def reporte(L, a):
     t = L[:, 0]
-    est = t > 5.0
+    flotante = a.base == "flotante"
+    est = t > (10.0 if flotante else 5.0)
     deg = np.degrees
-    print(f"modelo = {a.modelo}, IK = {a.ik}, ola: roll {a.roll}°, pitch {a.pitch}°, heave {a.heave} m, {a.t:g} s")
+    if flotante:
+        print(f"modelo = {a.modelo}, IK = {a.ik}, base flotante, oleaje Hs {a.hs} m, Tp {a.tp} s, "
+              f"dirección {a.dir}°, {a.t:g} s")
+        print(f"  base  heave {L[est, 18].min():+.3f} .. {L[est, 18].max():+.3f} m | η {L[est, 19].min():+.2f} .. "
+              f"{L[est, 19].max():+.2f} m | V sumergido {L[est, 20].min():.3f} .. {L[est, 20].max():.3f} m³")
+    else:
+        print(f"modelo = {a.modelo}, IK = {a.ik}, base impuesta: roll {a.roll}°, pitch {a.pitch}°, "
+              f"heave {a.heave} m, {a.t:g} s")
     print(f"  base  max |roll| = {deg(abs(L[est, 1])).max():6.2f}°   max |pitch| = {deg(abs(L[est, 2])).max():6.2f}°")
     print(f"  mesa  max |roll| = {deg(abs(L[est, 3])).max():6.2f}°   max |pitch| = {deg(abs(L[est, 4])).max():6.2f}°"
           f"   (requisito: 1°)")
@@ -179,7 +236,7 @@ def reporte(L, a):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
+    fig, ax = plt.subplots(4 if flotante else 3, 1, figsize=(10, 12 if flotante else 9), sharex=True)
     for j, (nom, cb, cm) in enumerate((("roll", 1, 3), ("pitch", 2, 4))):
         ax[j].plot(t, deg(L[:, cb]), color="0.6", label=f"base {nom}")
         ax[j].plot(t, deg(L[:, cm]), color="C0", label=f"mesa {nom}")
@@ -191,12 +248,22 @@ def reporte(L, a):
         ax[2].plot(t, 1e3 * L[:, 5 + i], color=f"C{i}", label=f"x{i + 1}")
         ax[2].plot(t, 1e3 * L[:, 8 + i], color=f"C{i}", ls="--", lw=0.8)
     ax[2].set_ylabel("vástago [mm] (-- ref)")
-    ax[2].set_xlabel("t [s]")
     ax[2].legend(loc="upper right", ncol=3)
     ax[2].grid(alpha=0.3)
-    fig.suptitle(f"MARLUP en MuJoCo ({a.modelo}, IK {a.ik})")
+    if flotante:
+        ax[3].plot(t, L[:, 19], color="C9", label="η (ola)")
+        ax[3].plot(t, L[:, 18] - L[0, 18], color="C1", label="heave base")
+        ax3b = ax[3].twinx()
+        ax3b.plot(t, L[:, 20], color="0.5", lw=0.8, label="V sumergido")
+        ax3b.set_ylabel("V [m³]")
+        ax[3].set_ylabel("[m]")
+        ax[3].legend(loc="upper left", ncol=2)
+        ax3b.legend(loc="upper right")
+        ax[3].grid(alpha=0.3)
+    ax[-1].set_xlabel("t [s]")
+    fig.suptitle(f"MARLUP en MuJoCo ({a.modelo}, IK {a.ik}, base {a.base})")
     fig.tight_layout()
-    png = AQUI / f"sim_marlup_{a.modelo}.png"
+    png = AQUI / f"sim_marlup_{a.modelo}{'' if flotante else '_impuesta'}.png"
     fig.savefig(png, dpi=110)
     print(f"  gráfico: {png}")
     return png
@@ -204,13 +271,21 @@ def reporte(L, a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--modelo", choices=("rps", "cad"), default="rps")
+    ap.add_argument("--modelo", choices=("rps", "cad", "upu"), default="rps")
+    ap.add_argument("--cad", type=Path, help="carpeta con los STL (por defecto RENDER/cad)")
+    ap.add_argument("--sin-mallas", action="store_true", help="primitivas y geometría de marlup_ik")
     ap.add_argument("--ik", choices=("rps", "marlup"), default="rps")
     ap.add_argument("--t", type=float, default=40.0, help="duración [s]")
-    ap.add_argument("--roll", type=float, default=5.0, help="amplitud de roll de la base [°]")
+    ap.add_argument("--base", choices=("flotante", "impuesta"), default="flotante")
+    ap.add_argument("--plato-macizo", action="store_true", help="plato de aluminio macizo de 176 kg (vuelca)")
+    ap.add_argument("--hs", type=float, default=2.0, help="altura significativa de ola [m] (base flotante)")
+    ap.add_argument("--tp", type=float, default=8.0, help="periodo de pico [s] (base flotante)")
+    ap.add_argument("--dir", type=float, default=45.0, help="dirección media de la ola [°] (base flotante)")
+    ap.add_argument("--roll", type=float, default=5.0, help="amplitud de roll de la base [°] (base impuesta)")
     ap.add_argument("--pitch", type=float, default=5.0, help="amplitud de pitch de la base [°]")
     ap.add_argument("--heave", type=float, default=0.3, help="amplitud de heave [m]")
     ap.add_argument("--ver", action="store_true", help="visor 3D en tiempo real")
+    ap.add_argument("--captura", type=float, metavar="T", help="guarda una vista 3D en el instante T [s]")
     ap.add_argument("--no-abrir", action="store_true", help="no abrir el PNG al terminar")
     a = ap.parse_args()
     L, _ = simular(a)
