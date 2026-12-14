@@ -1,2 +1,4 @@
 # videos generados con simular_marlup.py --video (pesados: no van a git)
 *.mp4
+.cache_flotador_lut.npz
+logs_rl/
