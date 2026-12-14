@@ -1,7 +1,13 @@
 # MARLUP en MuJoCo
 
-Modelo multicuerpo de la plataforma de nivelación sobre su **base flotante**, con las mallas reales del CAD.
+Modelo multicuerpo de la plataforma de nivelación sobre su **base flotante**, con las mallas reales del CAD, hidrodinámica de oleaje irregular y control tanto clásico (`IK + 3 PI`) como por aprendizaje por refuerzo (`RL · PPO`).
 Requiere MuJoCo ≥ 3.0, numpy, matplotlib y pillow (probado con MuJoCo 3.3.3).
+
+<p align="center">
+  <img src="vista_marlup_rl.png" alt="MARLUP flotando en MuJoCo con rastro orbital y mar al atardecer" width="90%">
+  <br>
+  <em>MARLUP 3-RPS sobre base flotante (Hs = 2 m, Tp = 8 s) con el controlador RL PPO y el rastro rojo de la trayectoria orbital de la base.</em>
+</p>
 
 **Mallas necesarias (no están en git):** `RENDER/cad/*.stl` (54 piezas de `ably.SLDASM`, en `.gitignore`)
 y `CAD/Flotador MARLUP.STL`. Desde un worktree se buscan en el checkout principal. Sin ellas: `--sin-mallas`.
@@ -75,6 +81,28 @@ nominal: mesa horizontal y centrada, x = 0.23 m en las tres patas.
   T = 30 s. No modela masa añadida, radiación dependiente de la frecuencia ni corrientes.
 - **Equilibrio:** calado 0.50 m (francobordo 0.39 m), V = 0.713 m³, área de flotación 1.46 m², **GM = +0.12 m**,
   T_heave = 1.4 s, **T_roll = 5.0 s**.
+
+## Comparación visual: Controlador Clásico (`IK + 3 PI`) vs IA (`RL · PPO`)
+
+<p align="center">
+  <img src="comparacion_ik_vs_rl.png" alt="Comparación en pantalla dividida: IK Exacta + 3 PI arriba vs RL PPO abajo" width="92%">
+  <br>
+  <em>Video comparativo sincronizado (<code>comparar_video_marlup.py</code>) en oleaje severo Hs = 2 m, Tp = 8 s: arriba <strong>IK Exacta + 3 PI</strong> (pico 3.77°, RMS 1.27°), abajo <strong>RL PPO · 6 GDL + 3 PI</strong> (pico 0.81°, RMS 0.27°, dentro de la banda ±1°).</em>
+</p>
+
+| Control Clásico (`IK Exacta + 3 PI`) | Control por IA (`RL PPO · 6 GDL dinámicos`) |
+|---|---|
+| ![Simulación IK + PI](sim_marlup_rps.png) | ![Simulación RL PPO](sim_marlup_rl.png) |
+| *Respuesta de 40 s con IK exacta + PI (Hs = 2 m, pico ~3.89° por retardo de fase).* | *Respuesta de 40 s con PPO + curva de entrenamiento en CPU (~9 min, pico ≤ 0.92°).* |
+
+<details>
+<summary>Galería visual del mar y opciones de renderizado en MuJoCo</summary>
+
+| Estilos de color y curvas de nivel (`agua_marlup.py`) | Comparación de mallas de oleaje (`hfield` vs malla 64×64) |
+|---|---|
+| ![Estilos de mar](hoja_estilos_mar.png) | ![Opciones de olas](hoja_opciones_olas.png) |
+
+</details>
 
 ## Resultados (40 s, 3-RPS: IK exacta vs RL PPO)
 

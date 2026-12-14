@@ -4,6 +4,23 @@ Plataforma de nivelación **MARLUP** (roll, pitch y heave) con tres actuadores
 hidráulicos. Curso Laboratorio de Control, Instituto Tecnológico de Costa Rica.
 Aarón Salas Alvarado, Mónica Solís Murillo, Eduardo Valle Arriola.
 
+<p align="center">
+  <img src="RENDER/marlup_cam1.png" alt="Render de la plataforma flotante MARLUP con lanzadera" width="88%">
+  <br>
+  <em>Render del ensamble CAD de MARLUP sobre su base flotante hexagonal en el mar.</em>
+</p>
+
+## Simulación en MuJoCo y Control por RL (IA)
+
+Además del modelo en Simscape/Simulink, el proyecto incluye un gemelo multicuerpo en **MuJoCo** ([`MODELOS/MUJOCO/`](MODELOS/MUJOCO/README.md)) con las mallas reales del CAD, hidrodinámica de oleaje irregular (Pierson–Moskowitz) y un agente de aprendizaje por refuerzo (**PPO**, Stable-Baselines3) entrenado en CPU que predice el retardo del actuador y mantiene la mesa dentro de **≤ 1°** incluso con oleaje **Hs = 2 m, Tp = 8 s**.
+
+| Vista 3D en MuJoCo (`vista_marlup_rl.png`) | Comparación IK Clásica vs RL PPO (`comparacion_ik_vs_rl.png`) |
+|---|---|
+| ![MARLUP en MuJoCo](MODELOS/MUJOCO/vista_marlup_rl.png) | ![Comparación IK vs RL](MODELOS/MUJOCO/comparacion_ik_vs_rl.png) |
+| *Base flotante con rastro orbital rojo y mar 64×64 al atardecer.* | *Arriba: IK + 3 PI (pico 3.77°). Abajo: RL PPO 6 GDL (pico 0.81°, dentro de ±1°).* |
+
+Ver documentación completa, comandos y métricas en [`MODELOS/MUJOCO/README.md`](MODELOS/MUJOCO/README.md).
+
 ## Estado actual (16 nov 2026)
 
 | | |
@@ -309,6 +326,12 @@ MODELOS/
 │   ├── exp_corridas.m         Corre una tabla de corridas y guarda métricas tras cada una
 │   ├── exp2_final.m           Escenario final del informe (Hs = 2 m, K = 15; MiL y PiL)
 │   └── iniciar_pil3.m, pil3_puerto.m, pil3_limpiar.m   Apoyo (los llama el modelo)
+├── MUJOCO/                Gemelo multicuerpo en MuJoCo, hidrodinámica y control RL (PPO)
+│   ├── README.md              Guía de simulación, comparación IK vs RL y métricas
+│   ├── simular_marlup.py      Simulación 3D, visor en vivo, capturas y video MP4
+│   ├── entorno_marlup.py      Wrapper Gymnasium (MarlupEnv / Marlup-v0) para SB3
+│   ├── entrenar_rl_marlup.py  Entrenamiento en CPU (PPO/SAC/TD3) y evaluación vs IK
+│   └── comparar_video_marlup.py   Video en pantalla dividida (IK + PI vs RL PPO)
 └── PISTON/                Actividad 3
     ├── PiL.slx            Planta + sensor + bloque Model en modo PIL
     ├── ctrl_pi.slx        Controlador PI que Embedded Coder compila para el Arduino
@@ -321,4 +344,5 @@ MODELOS/
     ├── MODELO_MATEMATICO.md   Modelo, función de transferencia y justificación de Kp y Ki
     ├── resultados/        Métricas, log y CSV por caso
     └── figuras/           Figuras del informe
+RENDER/                    Renders CAD en Blender / Colab de MARLUP flotante
 ```
