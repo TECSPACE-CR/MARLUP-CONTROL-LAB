@@ -28,6 +28,7 @@ import numpy as np
 import generar_marlup as g
 import hidro_marlup
 import mar_marlup
+import video_marlup
 
 AQUI = Path(__file__).resolve().parent
 TS = 0.01            # periodo del PI [s]
@@ -144,6 +145,12 @@ def simular(a):
         visor = mujoco.viewer.launch_passive(m, d)
     t_real = time.perf_counter()
     k_foto = round(a.captura / m.opt.timestep) if a.captura is not None else -1
+    grab = None
+    if a.video:
+        n_cuadro, fps = video_marlup.intervalo(m.opt.timestep, a.fps)
+        titulo = (f"MARLUP · MuJoCo · 3-{a.modelo.upper()} · base {a.base}"
+                  + (f" · Hs {a.hs:g} m, Tp {a.tp:g} s" if flotante else ""))
+        grab = video_marlup.Grabadora(m, a.video, fps, titulo, g.F_EXT, g.STROKE)
 
     for k in range(round(a.t / m.opt.timestep)):
         t = d.time
@@ -176,6 +183,10 @@ def simular(a):
                         *d.actuator_force[[act[f"valvula{i}"] for i in (1, 2, 3)]], viol,
                         d.xpos[base_id][2], eta, V_sum])
 
+        if grab is not None and k % n_cuadro == 0 and d.time >= a.desde and log:
+            r = log[-1]
+            grab.cuadro(d, {"t": d.time, "eta": r[19], "base": r[1:3], "mesa": r[3:5], "x": r[5:8],
+                            "u": r[11:14], "F": r[14:17]})
         if k == k_foto:
             guardar_vista(m, d, AQUI / f"vista_marlup_{a.modelo}.png")
         mujoco.mj_step(m, d)
@@ -191,6 +202,9 @@ def simular(a):
 
     if visor is not None:
         visor.close()
+    if grab is not None:
+        n = grab.cerrar()
+        print(f"  video: {a.video} ({n} cuadros, {n / fps:.1f} s a {fps:.1f} fps)")
     return np.array(log), hid
 
 
@@ -213,6 +227,8 @@ def reporte(L, a):
     t = L[:, 0]
     flotante = a.base == "flotante"
     est = t > (10.0 if flotante else 5.0)
+    if not est.any():                     # corrida corta: usar todo
+        est = t >= 0
     deg = np.degrees
     if flotante:
         print(f"modelo = {a.modelo}, IK = {a.ik}, base flotante, oleaje Hs {a.hs} m, Tp {a.tp} s, "
@@ -285,13 +301,21 @@ def main():
     ap.add_argument("--pitch", type=float, default=5.0, help="amplitud de pitch de la base [°]")
     ap.add_argument("--heave", type=float, default=0.3, help="amplitud de heave [m]")
     ap.add_argument("--ver", action="store_true", help="visor 3D en tiempo real")
+    ap.add_argument("--video", nargs="?", const="", metavar="MP4",
+                    help="graba la simulación en MP4 (por defecto video_marlup_<modelo>.mp4)")
+    ap.add_argument("--fps", type=float, default=30.0)
+    ap.add_argument("--desde", type=float, default=0.0, help="empieza a grabar en t [s]")
     ap.add_argument("--captura", type=float, metavar="T", help="guarda una vista 3D en el instante T [s]")
     ap.add_argument("--no-abrir", action="store_true", help="no abrir el PNG al terminar")
     a = ap.parse_args()
+    if a.video == "":
+        a.video = str(AQUI / f"video_marlup_{a.modelo}{'' if a.base == 'flotante' else '_impuesta'}.mp4")
     L, _ = simular(a)
     png = reporte(L, a)
     if not a.no_abrir and hasattr(os, "startfile"):
         os.startfile(png)
+        if a.video:
+            os.startfile(a.video)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ python simular_marlup.py                       # base flotante, oleaje Hs 2 m / 
 python simular_marlup.py --ver                 # con el visor 3D en tiempo real
 python simular_marlup.py --hs 1 --tp 6 --dir 0 # otro estado de mar
 python simular_marlup.py --captura 20          # guarda una vista 3D en t = 20 s
+python simular_marlup.py --video                # graba video_marlup_rps.mp4 con panel de estado (~2 min)
 python simular_marlup.py --base impuesta       # roll/pitch/heave impuestos a la base (sin hidrodinámica)
 python simular_marlup.py --modelo cad|upu      # otras topologías de juntas
 python simular_marlup.py --plato-macizo        # plato de aluminio macizo de 176 kg (vuelca)
@@ -23,6 +24,7 @@ python generar_marlup.py --junta rps --meshdir ../../RENDER/cad    # regenera ma
 | `generar_marlup.py` | Genera el MJCF. **Fuente de verdad:** los `marlup_*.xml` no se editan a mano. |
 | `hidro_marlup.py` | Volumen desplazado y centro de carena: recorta la malla real del flotador contra el plano del agua. |
 | `mar_marlup.py` | Oleaje irregular, empuje, amortiguamiento, amarre, equilibrio inicial y GM. |
+| `video_marlup.py` | Grabación MP4: vista que sigue a la base, panel con ángulos, carrera, fuerza y mando de cada cilindro, e historia de 12 s de roll y pitch. |
 | `simular_marlup.py` | Lazo completo: IMU de la base → IK → PI de 10 ms (Kp = 20, Ki = 1) → válvulas → cilindros. Imprime métricas y guarda `sim_marlup_*.png`. |
 | `marlup_rps.xml` | 3-RPS con base flotante (modelo por defecto). También hay `marlup_cad.xml`, `marlup_upu.xml`, `marlup_rps_impuesta.xml` y `marlup_rps_simple.xml` (primitivas). |
 
