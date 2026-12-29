@@ -21,6 +21,22 @@ Además del modelo en Simscape/Simulink, el proyecto incluye un gemelo multicuer
 
 Ver documentación completa, comandos y métricas en [`MODELOS/MUJOCO/README.md`](MODELOS/MUJOCO/README.md).
 
+## Renders CAD en Blender / Cycles (`RENDER/`)
+
+Escena fotorrealista en Blender 5.2 (Cycles) con las 54 mallas reales del CAD, el flotador hexagonal de 3 m sobre superficie de oleaje Pierson–Moskowitz y la lanzadera con el cohete nivelados sobre la mesa (ver [`RENDER/README.md`](RENDER/README.md) para reproducir).
+
+### Caso nominal (`Hs = 2 m`, `Tp = 10 s`, `t = 0 s`)
+
+| Vista tres cuartos (`cam1`) | Vista baja (`cam2`) | Vista aérea (`cam4`) |
+|---|---|---|
+| ![MARLUP nominal cam1](RENDER/marlup_cam1.png) | ![MARLUP nominal cam2](RENDER/marlup_cam2.png) | ![MARLUP nominal cam4](RENDER/marlup_cam4.png) |
+
+### Caso extremo 15° (`Hs = 15.49 m`, `Tp = 12 s`, `t = 18.10 s`, pitch −15.0°, roll −8.0°)
+
+| Vista tres cuartos (`cam1`) | Vista baja (`cam2`) | Vista aérea (`cam4`) |
+|---|---|---|
+| ![MARLUP 15g cam1](RENDER/marlup_15g_cam1.png) | ![MARLUP 15g cam2](RENDER/marlup_15g_cam2.png) | ![MARLUP 15g cam4](RENDER/marlup_15g_cam4.png) |
+
 ## Estado actual (16 nov 2026)
 
 | | |
